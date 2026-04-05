@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verify Account - ScrollEarn Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --primary: #fe2c55; --secondary: #25f4ee; --dark: #0a0a0f; --darker: #050508; --card: #12121a; --gray: #8a8b91; --success: #00d084; --gradient-primary: linear-gradient(135deg, #fe2c55 0%, #ff6b6b 100%); --shadow-glow: 0 0 30px rgba(254, 44, 85, 0.3); }
+        body { font-family: 'Inter', sans-serif; background: var(--darker); color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 414px; }
+        .logo-section { text-align: center; margin-bottom: 40px; animation: fadeIn 0.8s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .logo-icon { width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 36px; box-shadow: var(--shadow-glow); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .logo-section h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, #fff 0%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-section p { color: var(--gray); font-size: 14px; }
+        .verify-card { background: var(--card); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; padding: 32px 24px; animation: slideUp 0.6s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .email-display { text-align: center; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .email-label { font-size: 12px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .email-value { font-size: 16px; font-weight: 600; color: white; word-break: break-all; }
+        .expiry-timer { margin-top: 12px; padding: 8px 12px; background: rgba(254,44,85,0.1); border: 1px solid rgba(254,44,85,0.2); border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+        .expiry-timer i { color: var(--primary); font-size: 12px; }
+        .expiry-timer span { font-size: 12px; color: var(--primary); font-weight: 600; }
+        .expiry-timer.expired { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
+        .expiry-timer.expired i, .expiry-timer.expired span { color: #ef4444; }
+        .code-inputs { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+        .code-input { width: 42px; height: 56px; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.08); border-radius: 12px; color: white; font-size: 24px; font-weight: 700; text-align: center; transition: all 0.3s; text-transform: uppercase; }
+        .code-input:focus { outline: none; border-color: var(--primary); background: rgba(254,44,85,0.05); box-shadow: 0 0 20px rgba(254,44,85,0.2); }
+        .code-input.filled { border-color: var(--success); background: rgba(0,208,132,0.1); }
+        .code-input:disabled { opacity: 0.5; cursor: not-allowed; }
+        .verify-btn { width: 100%; background: var(--gradient-primary); color: white; border: none; padding: 18px; border-radius: 16px; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 20px; box-shadow: var(--shadow-glow); transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .verify-btn:active { transform: scale(0.98); }
+        .verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .resend-section { text-align: center; }
+        .resend-text { color: var(--gray); font-size: 14px; margin-bottom: 8px; }
+        .resend-btn { background: transparent; border: none; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.3s; }
+        .resend-btn:hover { color: var(--secondary); }
+        .resend-btn:disabled { color: var(--gray); cursor: not-allowed; }
+        .countdown { color: var(--gray); font-size: 14px; font-weight: 600; }
+        .divider { display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--gray); font-size: 13px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
+        .change-email { text-align: center; }
+        .change-email a { color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+        .security-note { margin-top: 24px; padding: 16px; background: rgba(255,215,0,0.05); border: 1px solid rgba(255,215,0,0.1); border-radius: 12px; display: flex; align-items: flex-start; gap: 12px; }
+        .security-note i { color: #ffd700; font-size: 18px; margin-top: 2px; }
+        .security-note p { font-size: 12px; color: var(--gray); line-height: 1.5; }
+        .security-note strong { color: #ffd700; }
+        .toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--card); color: white; padding: 16px 28px; border-radius: 28px; font-size: 14px; font-weight: 600; z-index: 3000; opacity: 0; transition: all 0.4s; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.info { border-left: 4px solid #3b82f6; }
+
+        /* LOADER OVERLAY */
+        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 8, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; cursor: pointer; }
+        .loader-overlay.active { opacity: 1; visibility: visible; }
+        .loader-container { position: relative; width: 340px; height: 200px; display: flex; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; }
+        .infinity-pipe { position: relative; width: 280px; height: 140px; filter: drop-shadow(0 0 40px rgba(254, 44, 85, 0.3)); }
+        .infinity-svg { width: 100%; height: 100%; overflow: visible; }
+        .pipe-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-track-inner { fill: none; stroke: rgba(255, 255, 255, 0.03); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-fluid { fill: none; stroke: url(#fluidGradient); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 480; stroke-dashoffset: 0; animation: fluidFlow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 12px rgba(254, 44, 85, 0.8)); }
+        .pipe-fluid-2 { fill: none; stroke: url(#fluidGradient2); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80 500; stroke-dashoffset: 250; animation: fluidFlow2 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 10px rgba(37, 244, 238, 0.6)); opacity: 0.9; }
+        .pipe-fluid-3 { fill: none; stroke: url(#fluidGradient3); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60 520; stroke-dashoffset: 400; animation: fluidFlow3 3s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.9)); opacity: 0.8; }
+        .pipe-core { fill: none; stroke: url(#coreGradient); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40 540; stroke-dashoffset: 0; animation: coreFlow 2s linear infinite; filter: drop-shadow(0 0 20px rgba(255, 255, 255, 1)); }
+        @keyframes fluidFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        @keyframes fluidFlow2 { 0% { stroke-dashoffset: 250; } 100% { stroke-dashoffset: -330; } }
+        @keyframes fluidFlow3 { 0% { stroke-dashoffset: 400; } 100% { stroke-dashoffset: -180; } }
+        @keyframes coreFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        .junction-point { position: absolute; width: 24px; height: 24px; background: radial-gradient(circle, rgba(254, 44, 85, 1) 0%, rgba(37, 244, 238, 0.8) 40%, transparent 70%); border-radius: 50%; top: 50%; transform: translateY(-50%); animation: junctionPulse 2s ease-in-out infinite; filter: blur(2px); }
+        .junction-point.left { left: 68px; animation-delay: 0s; }
+        .junction-point.right { right: 68px; animation-delay: 1s; }
+        @keyframes junctionPulse { 0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.4; filter: blur(2px) brightness(1); } 50% { transform: translateY(-50%) scale(1.8); opacity: 1; filter: blur(4px) brightness(1.5); } }
+        .center-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; z-index: 20; animation: logoBreathe 3s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); pointer-events: none; }
+        .center-logo::before { content: ''; position: absolute; inset: -4px; background: linear-gradient(135deg, var(--primary), var(--secondary), #ffd700, var(--primary)); background-size: 300% 300%; border-radius: 20px; z-index: -1; animation: gradientRotate 4s linear infinite; opacity: 0.6; }
+        @keyframes logoBreathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 4px rgba(37, 244, 238, 0.4), 0 0 0 8px rgba(37, 244, 238, 0.15), 0 0 60px rgba(37, 244, 238, 0.8); } }
+        @keyframes gradientRotate { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .brand-text { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+        .brand-name { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #fff 0%, rgba(37,244,238,0.8) 50%, rgba(254,44,85,0.8) 100%); background-size: 200% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 3s ease infinite; margin-bottom: 8px; letter-spacing: -0.5px; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .brand-tagline { font-size: 11px; color: rgba(255, 255, 255, 0.4); letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+        .ambient-glow { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(254, 44, 85, 0.15) 0%, transparent 60%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: ambientPulse 4s ease-in-out infinite; }
+        @keyframes ambientPulse { 0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <h1>Verify Your Email</h1>
+            <p>Enter the 8-digit code sent to your inbox</p>
+        </div>
+        
+        <div class="verify-card">
+            <div class="email-display">
+                <div class="email-label">Verification code sent to</div>
+                <div class="email-value" id="emailDisplay">Loading...</div>
+                <div class="expiry-timer" id="expiryTimer">
+                    <i class="fas fa-clock"></i>
+                    <span id="expiryTime">Expires in 15:00</span>
+                </div>
+            </div>
+            
+            <div class="code-inputs" id="codeInputs">
+                <input type="text" class="code-input" maxlength="1" data-index="0">
+                <input type="text" class="code-input" maxlength="1" data-index="1">
+                <input type="text" class="code-input" maxlength="1" data-index="2">
+                <input type="text" class="code-input" maxlength="1" data-index="3">
+                <input type="text" class="code-input" maxlength="1" data-index="4">
+                <input type="text" class="code-input" maxlength="1" data-index="5">
+                <input type="text" class="code-input" maxlength="1" data-index="6">
+                <input type="text" class="code-input" maxlength="1" data-index="7">
+            </div>
+            
+            <button class="verify-btn" id="verifyBtn" onclick="verifyCode()">
+                <i class="fas fa-check-circle"></i> Verify Account
+            </button>
+            
+            <div class="resend-section">
+                <div class="resend-text">Didn't receive the code?</div>
+                <button class="resend-btn" id="resendBtn" onclick="resendCode()">
+                    <i class="fas fa-redo"></i> Resend Code
+                </button>
+                <div class="countdown" id="countdown" style="display: none;"></div>
+            </div>
+            
+            <div class="divider">or</div>
+            
+            <div class="change-email">
+                <a href="#" onclick="goBackToSignup(event)">Use different email address</a>
+            </div>
+            
+            <div class="security-note">
+                <i class="fas fa-lock"></i>
+                <p><strong>Security Note:</strong> This verification code is unique to your account and should not be shared with anyone. It will expire in <strong>15 minutes</strong> for your protection.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">Success!</span></div>
+
+    <!-- LOADER OVERLAY -->
+    <div class="loader-overlay" id="loaderOverlay">
+        <div class="loader-container">
+            <div class="ambient-glow"></div>
+            <div class="infinity-pipe">
+                <div class="junction-point left"></div>
+                <div class="junction-point right"></div>
+                <svg class="infinity-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="fluidGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#fe2c55;stop-opacity:0.9" />
+                            <stop offset="25%" style="stop-color:#ff6b8a;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#fe2c55;stop-opacity:0.9" />
+                            <stop offset="75%" style="stop-color:#25f4ee;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#fe2c55;stop-opacity:0.9" />
+                        </linearGradient>
+                        <linearGradient id="fluidGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#25f4ee;stop-opacity:0.7" />
+                            <stop offset="50%" style="stop-color:#6afff8;stop-opacity:0.9" />
+                            <stop offset="100%" style="stop-color:#25f4ee;stop-opacity:0.7" />
+                        </linearGradient>
+                        <linearGradient id="fluidGradient3" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#ffd700;stop-opacity:0.6" />
+                            <stop offset="50%" style="stop-color:#ffaa00;stop-opacity:0.9" />
+                            <stop offset="100%" style="stop-color:#ffd700;stop-opacity:0.6" />
+                        </linearGradient>
+                        <linearGradient id="coreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#ffd700;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ffffff;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path class="pipe-track" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-track-inner" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-2" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-3" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-core" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                </svg>
+                <div class="center-logo"><i class="fas fa-infinity"></i></div>
+            </div>
+            <div class="brand-text">
+                <div class="brand-name">ScrollEarn</div>
+                <div class="brand-tagline">Scroll. Earn. Repeat.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize EmailJS
+        (function() {
+            emailjs.init("NKSif1K-wN0KfpGh9");
+        })();
+
+        // Get pending verification data
+        const pendingEmail = localStorage.getItem('pendingVerificationEmail');
+        let verificationCode = localStorage.getItem('pendingVerificationCode');
+        let verificationExpiry = localStorage.getItem('pendingVerificationExpiry');
+        let resendCooldown = 300; // 5 minutes in seconds
+        let countdownInterval = null;
+        let expiryInterval = null;
+
+        // Check if user came from signup
+        if (!pendingEmail) {
+            window.location.href = 'signup.html';
+        }
+
+        // Display email
+        document.getElementById('emailDisplay').textContent = pendingEmail;
+
+        // Setup code inputs
+        const inputs = document.querySelectorAll('.code-input');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const val = e.target.value.toUpperCase();
+                e.target.value = val;
+                
+                if (val) {
+                    e.target.classList.add('filled');
+                    if (index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                } else {
+                    e.target.classList.remove('filled');
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    inputs[index - 1].focus();
+                }
+                if (e.key === 'ArrowLeft' && index > 0) {
+                    inputs[index - 1].focus();
+                }
+                if (e.key === 'ArrowRight' && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasteData = e.clipboardData.getData('text').toUpperCase().slice(0, 8);
+                pasteData.split('').forEach((char, i) => {
+                    if (inputs[i]) {
+                        inputs[i].value = char;
+                        inputs[i].classList.add('filled');
+                    }
+                });
+                if (inputs[pasteData.length - 1]) {
+                    inputs[pasteData.length - 1].focus();
+                }
+            });
+        });
+
+        function showLoader() {
+            document.getElementById('loaderOverlay').classList.add('active');
+        }
+
+        function hideLoader() {
+            document.getElementById('loaderOverlay').classList.remove('active');
+        }
+
+        function showToast(msg, type){
+            var toast = document.getElementById('toast');
+            var icon = toast.querySelector('i');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.className = 'toast ' + type;
+            if(type === 'error') { icon.className = 'fas fa-exclamation-circle'; icon.style.color = '#ef4444'; }
+            else if(type === 'info') { icon.className = 'fas fa-info-circle'; icon.style.color = '#3b82f6'; }
+            else { icon.className = 'fas fa-check-circle'; icon.style.color = 'var(--success)'; }
+            toast.classList.add('show');
+            setTimeout(function(){ toast.classList.remove('show'); }, 3000);
+        }
+
+        // Generate new 8-digit code
+        function generateVerificationCode() {
+            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function getEnteredCode() {
+            let code = '';
+            inputs.forEach(input => {
+                code += input.value.toUpperCase();
+            });
+            return code;
+        }
+
+        // Check if code has expired
+        function isCodeExpired() {
+            if (!verificationExpiry) return true;
+            return new Date() > new Date(verificationExpiry);
+        }
+
+        // Update expiry timer display
+        function updateExpiryTimer() {
+            const timerEl = document.getElementById('expiryTime');
+            const timerContainer = document.getElementById('expiryTimer');
+            
+            if (!verificationExpiry) {
+                timerEl.textContent = 'Expired';
+                timerContainer.classList.add('expired');
+                disableInputs();
+                return;
+            }
+            
+            const now = new Date();
+            const expiry = new Date(verificationExpiry);
+            const diff = expiry - now;
+            
+            if (diff <= 0) {
+                timerEl.textContent = 'Expired - Request new code';
+                timerContainer.classList.add('expired');
+                disableInputs();
+                showToast('Verification code has expired. Please request a new one.', 'error');
+                return;
+            }
+            
+            const minutes = Math.floor(diff / 60000);
+            const seconds = Math.floor((diff % 60000) / 1000);
+            timerEl.textContent = `Expires in ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function disableInputs() {
+            inputs.forEach(input => input.disabled = true);
+            document.getElementById('verifyBtn').disabled = true;
+        }
+
+        function enableInputs() {
+            inputs.forEach(input => input.disabled = false);
+            document.getElementById('verifyBtn').disabled = false;
+        }
+
+        async function verifyCode() {
+            // Check if code expired first
+            if (isCodeExpired()) {
+                showToast('Verification code has expired. Please request a new one.', 'error');
+                return;
+            }
+            
+            const enteredCode = getEnteredCode();
+            const storedCode = localStorage.getItem('pendingVerificationCode');
+            
+            if (enteredCode.length !== 8) {
+                showToast('Please enter all 8 digits', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('verifyBtn');
+            btn.disabled = true;
+            showLoader();
+
+            if (enteredCode === storedCode) {
+                // Update account as verified
+                let accounts = JSON.parse(localStorage.getItem('allAccounts') || '[]');
+                const accountIndex = accounts.findIndex(a => a.email === pendingEmail);
+                
+                if (accountIndex !== -1) {
+                    accounts[accountIndex].isVerified = true;
+                    localStorage.setItem('allAccounts', JSON.stringify(accounts));
+                }
+
+                // Clear pending verification
+                localStorage.removeItem('pendingVerificationEmail');
+                localStorage.removeItem('pendingVerificationCode');
+                localStorage.removeItem('pendingVerificationExpiry');
+
+                showToast('Account verified successfully!', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            } else {
+                hideLoader();
+                btn.disabled = false;
+                showToast('Invalid verification code', 'error');
+                
+                // Clear inputs
+                inputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                inputs[0].focus();
+            }
+        }
+
+        async function resendCode() {
+            const lastResend = localStorage.getItem('lastResendTime');
+            const now = Date.now();
+            
+            if (lastResend && (now - parseInt(lastResend)) < 300000) {
+                showToast('Please wait before requesting another code', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('resendBtn');
+            const countdown = document.getElementById('countdown');
+            
+            btn.disabled = true;
+            showLoader();
+
+            // Generate new code
+            const newCode = generateVerificationCode();
+            // NEW CODE ALSO EXPIRES IN 15 MINUTES
+            const newExpiry = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+            
+            // Get account info for email
+            let accounts = JSON.parse(localStorage.getItem('allAccounts') || '[]');
+            const account = accounts.find(a => a.email === pendingEmail);
+            const nick = account ? account.nick : 'User';
+
+            try {
+                await emailjs.send("service_dd2eru5", "template_uui0na4", {
+                    to_email: pendingEmail,
+                    subject: "New Verification Code - ScrollEarn Pro",
+                    to_name: nick,
+                    message: "You requested a new verification code for your ScrollEarn Pro account. Please use the code below to complete your registration:",
+                    passcode: newCode,
+                    warning_message: "This code is confidential and tied to your account. Sharing it compromises your security and may result in unauthorized access.",
+                    footer_note: "This code will expire in 15 minutes. If you didn't request this code, please secure your account immediately."
+                });
+
+                // Update stored code and expiry
+                verificationCode = newCode;
+                verificationExpiry = newExpiry;
+                localStorage.setItem('pendingVerificationCode', newCode);
+                localStorage.setItem('pendingVerificationExpiry', newExpiry);
+                localStorage.setItem('lastResendTime', now.toString());
+
+                // Update account with new code and expiry
+                if (account) {
+                    account.verificationCode = newCode;
+                    account.verificationExpiry = newExpiry;
+                    localStorage.setItem('allAccounts', JSON.stringify(accounts));
+                }
+
+                // Reset UI
+                enableInputs();
+                document.getElementById('expiryTimer').classList.remove('expired');
+                
+                // Clear inputs
+                inputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                inputs[0].focus();
+
+                hideLoader();
+                showToast('New verification code sent! Valid for 15 minutes.', 'success');
+                
+                // Restart expiry timer
+                startExpiryTimer();
+                
+                // Start resend countdown
+                startCountdown();
+                
+            } catch (error) {
+                console.error('EmailJS Error:', error);
+                hideLoader();
+                btn.disabled = false;
+                showToast('Failed to resend code. Please try again.', 'error');
+            }
+        }
+
+        function startCountdown() {
+            const btn = document.getElementById('resendBtn');
+            const countdownEl = document.getElementById('countdown');
+            let timeLeft = resendCooldown;
+            
+            btn.style.display = 'none';
+            countdownEl.style.display = 'block';
+            
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                countdownEl.textContent = `Resend available in ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                timeLeft--;
+                
+                if (timeLeft < 0) {
+                    clearInterval(countdownInterval);
+                    btn.disabled = false;
+                    btn.style.display = 'inline-flex';
+                    countdownEl.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function startExpiryTimer() {
+            updateExpiryTimer();
+            if (expiryInterval) clearInterval(expiryInterval);
+            expiryInterval = setInterval(updateExpiryTimer, 1000);
+        }
+
+        function goBackToSignup(e) {
+            e.preventDefault();
+            // Clear pending verification
+            localStorage.removeItem('pendingVerificationEmail');
+            localStorage.removeItem('pendingVerificationCode');
+            localStorage.removeItem('pendingVerificationExpiry');
+            window.location.href = 'signup.html';
+        }
+
+        // Check for existing cooldown on page load
+        const lastResend = localStorage.getItem('lastResendTime');
+        if (lastResend) {
+            const elapsed = Date.now() - parseInt(lastResend);
+            if (elapsed < 300000) {
+                const remaining = Math.ceil((300000 - elapsed) / 1000);
+                resendCooldown = remaining;
+                document.getElementById('resendBtn').disabled = true;
+                startCountdown();
+            }
+        }
+
+        // Start expiry timer on page load
+        startExpiryTimer();
+
+        // Auto-submit when all inputs filled
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                const code = getEnteredCode();
+                if (code.length === 8) {
+                    verifyCode();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

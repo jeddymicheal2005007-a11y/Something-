@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScrollEarn Pro - Discover</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #fe2c55; --primary-dark: #e02648; --secondary: #25f4ee; --accent: #ffd700;
+            --dark: #0a0a0f; --darker: #050508; --card: #12121a; --light: #ffffff;
+            --gray: #8a8b91; --gray-light: #b0b1b5; --success: #00d084; --warning: #ffa500;
+            --gradient-primary: linear-gradient(135deg, #fe2c55 0%, #ff6b6b 100%);
+            --gradient-secondary: linear-gradient(135deg, #25f4ee 0%, #00d084 100%);
+            --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--darker); color: var(--light); min-height: 100vh; }
+        .app-container { max-width: 414px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 100px; }
+        .header { position: sticky; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; justify-content: space-between; z-index: 100; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(20px); padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .header-title { font-size: 18px; font-weight: 700; }
+        .header-action { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.05); border-radius: 12px; cursor: pointer; font-size: 18px; border: none; color: var(--light); }
+        .search-container { padding: 20px; }
+        .search-box { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+        .search-box i { color: var(--gray); font-size: 18px; }
+        .search-box input { flex: 1; background: none; border: none; color: var(--light); font-size: 16px; outline: none; font-family: inherit; }
+        .search-box input::placeholder { color: var(--gray); }
+        .categories { padding: 0 20px 20px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-chip { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 20px; border-radius: 24px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.3s ease; }
+        .category-chip.active { background: var(--gradient-primary); border-color: transparent; }
+        .section-title { padding: 0 20px 16px; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .section-title i { color: var(--primary); }
+        .trending-grid { padding: 0 20px 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .trending-card { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.3s ease; }
+        .trending-card:active { transform: scale(0.98); }
+        .trending-thumb { width: 100%; height: 140px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+        .trending-badge { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+        .trending-info { padding: 12px; }
+        .trending-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .trending-meta { font-size: 12px; color: var(--gray); display: flex; align-items: center; gap: 8px; }
+        .creators-list { padding: 0 20px 20px; }
+        .creator-card { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+        .creator-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+        .creator-info { flex: 1; }
+        .creator-name { font-weight: 600; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+        .creator-name i { color: var(--secondary); font-size: 14px; }
+        .creator-handle { font-size: 13px; color: var(--gray); }
+        .creator-stats { font-size: 12px; color: var(--gray); margin-top: 4px; }
+        .follow-btn { background: var(--gradient-primary); color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .follow-btn.following { background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); color: var(--gray); }
+        
+        /* BLUR OVERLAY FOR UNLOCK REQUIREMENT */
+        .unlock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(20px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            flex-direction: column;
+            gap: 24px;
+            transition: all 0.3s ease;
+        }
+        .unlock-overlay.hidden {
+            display: none;
+        }
+        .unlock-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .unlock-title {
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--gradient-gold, var(--gradient-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .unlock-text {
+            font-size: 16px;
+            color: var(--gray-light);
+            line-height: 1.5;
+            max-width: 280px;
+        }
+        .unlock-btn {
+            background: var(--gradient-primary);
+            border: none;
+            padding: 16px 32px;
+            border-radius: 32px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(254, 44, 85, 0.4);
+            transition: transform 0.2s;
+        }
+        .unlock-btn:active { transform: scale(0.96); }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 80px; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(30px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); z-index: 100; max-width: 414px; margin: 0 auto; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--gray); font-size: 11px; font-weight: 500; text-decoration: none; }
+        .nav-item i { font-size: 24px; } .nav-item.active { color: var(--light); }
+        .nav-item.add { background: var(--gradient-primary); width: 60px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 26px; margin-top: -20px; border: 4px solid var(--dark); box-shadow: 0 0 30px rgba(254, 44, 85, 0.3); }
+        
+        /* Loader styles (same as before) */
+        .infinity-loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--darker); z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.4s ease; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; }
+        .infinity-loader-overlay.show { opacity: 1; visibility: visible; }
+        .infinity-loader-container { position: relative; width: 340px; height: 200px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .infinity-pipe { position: relative; width: 280px; height: 140px; filter: drop-shadow(0 0 40px rgba(254, 44, 85, 0.3)); }
+        .infinity-svg { width: 100%; height: 100%; overflow: visible; }
+        .pipe-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-fluid { fill: none; stroke: url(#fluidGradient); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 480; stroke-dashoffset: 0; animation: fluidFlow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 12px rgba(254, 44, 85, 0.8)); }
+        .pipe-fluid-2 { fill: none; stroke: url(#fluidGradient2); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80 500; stroke-dashoffset: 250; animation: fluidFlow2 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 10px rgba(37, 244, 238, 0.6)); opacity: 0.9; }
+        @keyframes fluidFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        @keyframes fluidFlow2 { 0% { stroke-dashoffset: 250; } 100% { stroke-dashoffset: -330; } }
+        .center-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; z-index: 20; animation: logoBreathe 3s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); }
+        @keyframes logoBreathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
+        .infinity-brand-text { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+        .infinity-brand-name { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #fff 0%, var(--secondary) 50%, var(--primary) 100%); background-size: 200% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 3s ease infinite; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .infinity-brand-tagline { font-size: 11px; color: rgba(255, 255, 255, 0.4); letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+        .infinity-loading-text { margin-top: 40px; font-size: 16px; color: var(--gray); font-weight: 500; letter-spacing: 2px; animation: loadingTextPulse 2s ease-in-out infinite; }
+        @keyframes loadingTextPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .tap-hint { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); font-size: 12px; color: rgba(255, 255, 255, 0.3); letter-spacing: 1px; opacity: 0; }
+        .infinity-loader-overlay.show .tap-hint { opacity: 1; animation: fadeInOut 2s ease-in-out infinite; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="header-action" onclick="navigateWithLoader('back')"><i class="fas fa-arrow-left"></i></button>
+            <div class="header-title">Discover</div>
+            <button class="header-action" onclick="showNotifications()"><i class="fas fa-bell"></i></button>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search videos, creators, hashtags..." id="searchInput">
+            </div>
+        </div>
+
+        <div class="categories">
+            <div class="category-chip active">All</div>
+            <div class="category-chip">Trending</div>
+            <div class="category-chip">Comedy</div>
+            <div class="category-chip">Music</div>
+            <div class="category-chip">Dance</div>
+            <div class="category-chip">Education</div>
+            <div class="category-chip">Sports</div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-fire"></i> Trending Now</div>
+        <div class="trending-grid">
+            <div class="trending-card" onclick="playVideo('trend1')">
+                <div class="trending-thumb"><i class="fas fa-play-circle"></i><div class="trending-badge"><i class="fas fa-fire"></i> HOT</div></div>
+                <div class="trending-info"><div class="trending-title">Funny Moments 2024</div><div class="trending-meta"><i class="fas fa-play"></i> 1.2M views</div></div>
+            </div>
+            <div class="trending-card" onclick="playVideo('trend2')">
+                <div class="trending-thumb" style="background: linear-gradient(135deg, #ff6b6b, #feca57);"><i class="fas fa-music"></i><div class="trending-badge"><i class="fas fa-arrow-up"></i> NEW</div></div>
+                <div class="trending-info"><div class="trending-title">Viral Dance Challenge</div><div class="trending-meta"><i class="fas fa-play"></i> 890K views</div></div>
+            </div>
+            <div class="trending-card" onclick="playVideo('trend3')">
+                <div class="trending-thumb" style="background: linear-gradient(135deg, #48dbfb, #0abde3);"><i class="fas fa-lightbulb"></i></div>
+                <div class="trending-info"><div class="trending-title">Life Hacks You Need</div><div class="trending-meta"><i class="fas fa-play"></i> 2.5M views</div></div>
+            </div>
+            <div class="trending-card" onclick="playVideo('trend4')">
+                <div class="trending-thumb" style="background: linear-gradient(135deg, #1dd1a1, #10ac84);"><i class="fas fa-gamepad"></i></div>
+                <div class="trending-info"><div class="trending-title">Gaming Highlights</div><div class="trending-meta"><i class="fas fa-play"></i> 567K views</div></div>
+            </div>
+        </div>
+
+        <div class="section-title"><i class="fas fa-users"></i> Popular Creators</div>
+        <div class="creators-list">
+            <div class="creator-card">
+                <div class="creator-avatar">JD</div>
+                <div class="creator-info">
+                    <div class="creator-name">John Doe <i class="fas fa-check-circle"></i></div>
+                    <div class="creator-handle">@johndoe</div>
+                    <div class="creator-stats">2.5M followers · 500 videos</div>
+                </div>
+                <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+            </div>
+            <div class="creator-card">
+                <div class="creator-avatar" style="background: linear-gradient(135deg, #f368e0, #ff9ff3);">AS</div>
+                <div class="creator-info">
+                    <div class="creator-name">Alice Smith <i class="fas fa-check-circle"></i></div>
+                    <div class="creator-handle">@alicesmith</div>
+                    <div class="creator-stats">1.8M followers · 320 videos</div>
+                </div>
+                <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+            </div>
+            <div class="creator-card">
+                <div class="creator-avatar" style="background: linear-gradient(135deg, #ff9f43, #feca57);">MK</div>
+                <div class="creator-info">
+                    <div class="creator-name">Mike King</div>
+                    <div class="creator-handle">@mikeking</div>
+                    <div class="creator-stats">900K followers · 180 videos</div>
+                </div>
+                <button class="follow-btn" onclick="toggleFollow(this)">Follow</button>
+            </div>
+        </div>
+
+        <!-- BLUR UNLOCK OVERLAY (initially hidden, will show if no withdrawal made) -->
+        <div id="unlockOverlay" class="unlock-overlay hidden">
+            <div class="unlock-icon"><i class="fas fa-lock"></i></div>
+            <div class="unlock-title">Discover Unlocked After First Withdrawal</div>
+            <div class="unlock-text">You need to make your first withdrawal before you can explore trending content and connect with creators.</div>
+            <button class="unlock-btn" onclick="goToWithdraw()"><i class="fas fa-money-bill-wave"></i> Go Withdraw Now</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="navigateWithLoader('dashboard.html')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="nav-item active" onclick="goToDiscover()"><i class="fas fa-compass"></i><span>Discover</span></div>
+        <div class="nav-item add" onclick="navigateWithLoader('create.html')"><i class="fas fa-plus"></i></div>
+        <div class="nav-item" onclick="navigateWithLoader('inbox.html')"><i class="fas fa-comment-dots"></i><span>Inbox</span></div>
+        <div class="nav-item" onclick="navigateWithLoader('profile.html')"><i class="fas fa-user"></i><span>Profile</span></div>
+    </div>
+
+    <div class="infinity-loader-overlay" id="infinityLoader">
+        <div class="infinity-loader-container">
+            <div class="infinity-pipe">
+                <svg class="infinity-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="fluidGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#fe2c55;stop-opacity:0.9" /><stop offset="50%" style="stop-color:#ff6b8a;stop-opacity:1" /><stop offset="100%" style="stop-color:#25f4ee;stop-opacity:0.9" /></linearGradient>
+                        <linearGradient id="fluidGradient2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#25f4ee;stop-opacity:0.7" /><stop offset="100%" style="stop-color:#6afff8;stop-opacity:0.9" /></linearGradient>
+                    </defs>
+                    <path class="pipe-track" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-2" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                </svg>
+                <div class="center-logo"><i class="fas fa-infinity"></i></div>
+            </div>
+            <div class="infinity-brand-text"><div class="infinity-brand-name">ScrollEarn</div><div class="infinity-brand-tagline">Scroll. Earn. Repeat.</div></div>
+        </div>
+        <div class="infinity-loading-text">TRANSITING...</div>
+        <div class="tap-hint">TAP ANYWHERE TO CANCEL</div>
+    </div>
+
+    <script>
+        let navigationTimeoutId = null;
+
+        // Check if user has made at least one withdrawal
+        function hasUserWithdrawn() {
+            // Check localStorage flag that would be set after successful withdrawal
+            const hasWithdrawn = localStorage.getItem('hasWithdrawn') === 'true';
+            // Alternatively, check if withdrawal history exists and has at least one entry
+            let withdrawalHistory = [];
+            try {
+                withdrawalHistory = JSON.parse(localStorage.getItem('withdrawalHistory') || '[]');
+            } catch(e) { withdrawalHistory = []; }
+            return hasWithdrawn || (withdrawalHistory.length > 0);
+        }
+
+        // Apply blur overlay if withdrawal not made yet
+        function applyUnlockRequirement() {
+            const overlay = document.getElementById('unlockOverlay');
+            if (!hasUserWithdrawn()) {
+                overlay.classList.remove('hidden');
+                // Disable all interactive elements underneath (optional: pointer-events on overlay already blocks)
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Go to withdrawal page (with loader)
+        function goToWithdraw() {
+            navigateWithLoader('withdraw.html');
+        }
+
+        // When the page loads, check withdrawal status
+        document.addEventListener('DOMContentLoaded', () => {
+            applyUnlockRequirement();
+
+            const chips = document.querySelectorAll('.category-chip');
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                });
+            });
+
+            // Listen for storage events in case withdrawal happens in another tab
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'hasWithdrawn' || e.key === 'withdrawalHistory') {
+                    applyUnlockRequirement();
+                }
+            });
+        });
+
+        // Periodically check (in case the same page updates localStorage)
+        setInterval(() => {
+            applyUnlockRequirement();
+        }, 2000);
+
+        function showInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => { loader.addEventListener('click', handleLoaderTap); }, 100);
+        }
+        
+        function handleLoaderTap(e) {
+            if(e) { e.preventDefault(); e.stopPropagation(); }
+            hideInfinityLoader();
+        }
+
+        function hideInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.remove('show');
+            document.body.style.overflow = '';
+            loader.removeEventListener('click', handleLoaderTap);
+            if (navigationTimeoutId) { clearTimeout(navigationTimeoutId); navigationTimeoutId = null; }
+        }
+
+        function navigateWithLoader(destination) {
+            const loader = document.getElementById('infinityLoader');
+            if (loader.classList.contains('show')) { return; }
+            showInfinityLoader();
+            navigationTimeoutId = setTimeout(() => {
+                if (destination === 'back') { window.history.back(); } else { window.location.href = destination; }
+            }, 3500);
+        }
+
+        function goToDiscover() {}
+        function showNotifications() { alert('Notifications coming soon!'); }
+        
+        function playVideo(id) {
+            if (!hasUserWithdrawn()) {
+                alert('Please make your first withdrawal to unlock this feature.');
+                return;
+            }
+            alert('Playing video: ' + id);
+        }
+        
+        function toggleFollow(btn) {
+            if (!hasUserWithdrawn()) {
+                alert('Please make your first withdrawal to unlock this feature.');
+                return;
+            }
+            if (btn.classList.contains('following')) {
+                btn.classList.remove('following');
+                btn.textContent = 'Follow';
+            } else {
+                btn.classList.add('following');
+                btn.textContent = 'Following';
+            }
+        }
+
+        // Override category clicks, search, and any other interactive elements if needed
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('focus', () => {
+                if (!hasUserWithdrawn()) {
+                    searchInput.blur();
+                    alert('Please make your first withdrawal to unlock this feature.');
+                }
+            });
+        }
+
+        // Also protect category chips (they are clickable)
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            const originalClick = chip.onclick;
+            chip.onclick = (e) => {
+                if (!hasUserWithdrawn()) {
+                    e.stopPropagation();
+                    alert('Please make your first withdrawal to unlock this feature.');
+                    return;
+                }
+                // else proceed with original behavior (already handled by the event listener above)
+                // But we need to let the active class toggle happen.
+                // Actually the existing click listener will run; we just need to prevent if not withdrawn.
+                // We'll re-define:
+            };
+            chip.addEventListener('click', (e) => {
+                if (!hasUserWithdrawn()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert('Please make your first withdrawal to unlock this feature.');
+                }
+            }, true);
+        });
+    </script>
+</body>
+</html>

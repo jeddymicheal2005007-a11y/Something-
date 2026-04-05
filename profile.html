@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScrollEarn Pro - Profile</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== YOUR EXISTING CSS (unchanged) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #fe2c55; --primary-dark: #e02648; --secondary: #25f4ee; --accent: #ffd700;
+            --dark: #0a0a0f; --darker: #050508; --card: #12121a; --light: #ffffff;
+            --gray: #8a8b91; --gray-light: #b0b1b5; --success: #00d084; --warning: #ffa500;
+            --gradient-primary: linear-gradient(135deg, #fe2c55 0%, #ff6b6b 100%);
+            --gradient-secondary: linear-gradient(135deg, #25f4ee 0%, #00d084 100%);
+            --gradient-gold: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            --shadow-glow: 0 0 30px rgba(254, 44, 85, 0.3); --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--darker); color: var(--light); min-height: 100vh; overflow-x: hidden;
+        }
+        .app-container { max-width: 414px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 100px; }
+        .header {
+            position: sticky; top: 0; left: 0; right: 0; height: 60px; display: flex;
+            align-items: center; justify-content: space-between; z-index: 100;
+            background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(20px);
+            padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .header-title { font-size: 18px; font-weight: 700; }
+        .header-action {
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px; cursor: pointer;
+            font-size: 18px; border: none; color: var(--light); transition: all 0.3s ease;
+        }
+        .header-action:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.1); }
+        .profile-hero {
+            padding: 30px 20px; display: flex; flex-direction: column; align-items: center;
+            position: relative; background: linear-gradient(180deg, rgba(254, 44, 85, 0.1) 0%, transparent 60%);
+        }
+        .profile-picture-container { position: relative; width: 120px; height: 120px; margin-bottom: 16px; }
+        .profile-picture {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+            border: 4px solid var(--card); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); background: var(--card);
+        }
+        .profile-picture-edit {
+            position: absolute; bottom: 0; right: 0; width: 36px; height: 36px;
+            background: var(--gradient-primary); border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; cursor: pointer;
+            border: 3px solid var(--darker); font-size: 14px;
+            box-shadow: 0 4px 15px rgba(254, 44, 85, 0.4);
+        }
+        .profile-name { font-size: 24px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .verified-badge { color: var(--secondary); font-size: 18px; }
+        .profile-username { font-size: 14px; color: var(--gray); margin-bottom: 20px; }
+        .activation-status {
+            width: 100%; padding: 12px 16px; border-radius: 16px; display: flex;
+            align-items: center; gap: 12px; margin-bottom: 24px;
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .activation-status.active {
+            background: linear-gradient(135deg, rgba(0, 208, 132, 0.15), rgba(37, 244, 238, 0.05));
+            border: 1px solid rgba(0, 208, 132, 0.3);
+        }
+        .activation-status.inactive {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.15), rgba(254, 44, 85, 0.05));
+            border: 1px solid rgba(255, 165, 0, 0.3);
+        }
+        .status-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .activation-status.active .status-icon { background: var(--gradient-secondary); color: white; }
+        .activation-status.inactive .status-icon { background: var(--gradient-primary); color: white; }
+        .status-text { flex: 1; }
+        .status-label { font-size: 12px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+        .status-value { font-size: 16px; font-weight: 700; }
+        .activation-status.active .status-value { color: var(--success); }
+        .activation-status.inactive .status-value { color: var(--warning); }
+        .status-arrow { color: var(--gray); font-size: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; margin-bottom: 24px; }
+        .stat-card { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 16px; text-align: center; }
+        .stat-value { font-size: 20px; font-weight: 800; margin-bottom: 4px; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+        .withdraw-section { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; padding: 24px; margin: 0 20px 24px 20px; position: relative; overflow: hidden; }
+        .withdraw-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gradient-primary); }
+        .withdraw-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .withdraw-title { font-size: 14px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; }
+        .withdraw-icon { width: 44px; height: 44px; background: var(--gradient-secondary); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
+        .balance-amount { font-size: 42px; font-weight: 800; margin-bottom: 20px; display: flex; align-items: baseline; gap: 4px; }
+        .currency { font-size: 24px; font-weight: 600; color: var(--success); }
+        .withdraw-btn { width: 100%; background: var(--gradient-primary); color: white; border: none; padding: 16px; border-radius: 16px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 20px rgba(254, 44, 85, 0.3); }
+        .withdraw-btn.locked { background: linear-gradient(135deg, #8a8b91 0%, #6b6b6b 100%); position: relative; overflow: hidden; }
+        .current-plan-section { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; padding: 24px; margin: 0 20px 24px 20px; }
+        .current-plan-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .current-plan-title { font-size: 18px; font-weight: 700; }
+        .current-plan-badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .current-plan-badge.free { background: rgba(138, 139, 145, 0.2); color: var(--gray); }
+        .current-plan-badge.basic { background: rgba(0, 208, 132, 0.2); color: var(--success); }
+        .current-plan-badge.premium { background: var(--gradient-gold); color: var(--darker); }
+        .current-plan-badge.vip { background: var(--gradient-primary); color: white; }
+        .current-plan-info { font-size: 14px; color: var(--gray-light); line-height: 1.6; margin-bottom: 20px; }
+        .activate-external-btn { width: 100%; background: var(--gradient-primary); color: white; border: none; padding: 16px; border-radius: 16px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 20px rgba(254, 44, 85, 0.3); margin-top: 12px; }
+        .upgrade-plan-btn { background: var(--gradient-gold); color: var(--darker); margin-top: 12px; }
+        .direct-code-input {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 12px;
+        }
+        .direct-code-input input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 14px 16px;
+            color: white;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+        .direct-code-input input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(254,44,85,0.05);
+        }
+        .direct-code-input button {
+            background: var(--gradient-primary);
+            border: none;
+            width: 54px;
+            border-radius: 16px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .direct-code-input button:active { transform: scale(0.96); }
+        .direct-code-input button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .menu-section { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; overflow: hidden; margin: 0 20px 24px 20px; }
+        .menu-item { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); cursor: pointer; }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: rgba(255, 255, 255, 0.05); }
+        .menu-icon.purple { color: #a855f7; } .menu-icon.blue { color: #3b82f6; } .menu-icon.green { color: var(--success); } .menu-icon.orange { color: #f97316; } .menu-icon.red { color: #ef4444; }
+        .menu-content { flex: 1; }
+        .menu-label { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .menu-sublabel { font-size: 12px; color: var(--gray); }
+        .menu-arrow { color: var(--gray); font-size: 14px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 80px; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(30px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); z-index: 100; max-width: 414px; margin: 0 auto; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--gray); font-size: 11px; font-weight: 500; text-decoration: none; }
+        .nav-item i { font-size: 24px; } .nav-item.active { color: var(--light); }
+        .nav-item.add { background: var(--gradient-primary); width: 60px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 26px; margin-top: -20px; border: 4px solid var(--dark); box-shadow: var(--shadow-glow); }
+        
+        /* Code Activation Modal */
+        .code-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(15px); z-index: 2600; opacity: 0; visibility: hidden; transition: all 0.4s ease; display: flex; align-items: flex-end; justify-content: center; }
+        .code-modal-overlay.show { opacity: 1; visibility: visible; }
+        .code-modal { background: var(--card); width: 100%; max-width: 414px; border-radius: 32px 32px 0 0; padding: 32px 24px 40px 24px; transform: translateY(100%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: none; }
+        .code-modal-overlay.show .code-modal { transform: translateY(0); }
+        .code-modal-header { text-align: center; margin-bottom: 28px; }
+        .code-modal-icon { width: 70px; height: 70px; background: linear-gradient(135deg, rgba(254, 44, 85, 0.2), rgba(255, 107, 107, 0.1)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 32px; color: var(--primary); border: 2px solid rgba(254, 44, 85, 0.3); }
+        .code-modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+        .code-modal-subtitle { font-size: 14px; color: var(--gray); line-height: 1.5; }
+        
+        .code-input-container { display: flex; gap: 8px; justify-content: center; margin: 24px 0; }
+        .code-input {
+            width: 44px; height: 56px; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px; text-align: center; font-size: 24px; font-weight: 700; color: var(--light);
+            transition: all 0.3s ease; text-transform: uppercase;
+        }
+        .code-input:focus { outline: none; border-color: var(--primary); background: rgba(255,255,255,0.08); }
+        .code-input.filled { border-color: var(--success); background: rgba(0, 208, 132, 0.1); }
+        
+        /* Security Warning Box */
+        .security-warning-box {
+            background: linear-gradient(135deg, rgba(254, 44, 85, 0.1), rgba(239, 68, 68, 0.05));
+            border: 1px solid rgba(254, 44, 85, 0.3);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 20px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .security-warning-box i {
+            color: var(--primary);
+            font-size: 20px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .security-warning-box .warning-content {
+            flex: 1;
+        }
+        .security-warning-box .warning-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        .security-warning-box .warning-text {
+            font-size: 13px;
+            color: var(--gray-light);
+            line-height: 1.5;
+        }
+        
+        .code-actions { display: flex; flex-direction: column; gap: 12px; }
+        .btn-verify {
+            width: 100%; background: var(--gradient-primary); color: white; border: none;
+            padding: 18px; border-radius: 16px; font-size: 16px; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 8px; box-shadow: 0 4px 20px rgba(254, 44, 85, 0.3);
+        }
+        .btn-verify:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-get-code {
+            width: 100%; background: transparent; color: var(--gray); border: 1px solid rgba(255,255,255,0.1);
+            padding: 16px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        
+        .code-status { text-align: center; margin-top: 16px; font-size: 14px; min-height: 20px; }
+        .code-status.success { color: var(--success); }
+        .code-status.error { color: #ef4444; }
+        
+        .external-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(15px); z-index: 2500; opacity: 0; visibility: hidden; transition: all 0.4s ease; display: flex; align-items: flex-end; justify-content: center; }
+        .external-modal-overlay.show { opacity: 1; visibility: visible; }
+        .external-modal { background: var(--card); width: 100%; max-width: 414px; border-radius: 32px 32px 0 0; padding: 28px 24px 40px 24px; transform: translateY(100%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: none; }
+        .external-modal-overlay.show .external-modal { transform: translateY(0); }
+        .external-modal-header { text-align: center; margin-bottom: 28px; }
+        .external-modal-icon { width: 80px; height: 80px; background: linear-gradient(135deg, rgba(254, 44, 85, 0.2), rgba(255, 107, 107, 0.1)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto; font-size: 36px; color: var(--primary); border: 2px solid rgba(254, 44, 85, 0.3); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(254, 44, 85, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(254, 44, 85, 0.1); } }
+        .external-modal-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+        .external-modal-subtitle { font-size: 14px; color: var(--gray); line-height: 1.5; }
+        .external-warning-box { background: rgba(255, 165, 0, 0.1); border: 1px solid rgba(255, 165, 0, 0.3); border-radius: 16px; padding: 16px; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 12px; }
+        .external-warning-box i { color: var(--warning); font-size: 20px; margin-top: 2px; }
+        .external-warning-text { font-size: 14px; color: var(--gray-light); line-height: 1.5; }
+        .external-warning-text strong { color: var(--light); }
+        .external-steps { margin-bottom: 24px; }
+        .external-step { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .external-step:last-child { border-bottom: none; }
+        .external-step-number { width: 32px; height: 32px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; flex-shrink: 0; }
+        .external-step-content { flex: 1; }
+        .external-step-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .external-step-desc { font-size: 13px; color: var(--gray); }
+        .external-actions { display: flex; flex-direction: column; gap: 12px; }
+        .btn-external-confirm { width: 100%; background: var(--gradient-primary); color: white; border: none; padding: 18px; border-radius: 16px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 20px rgba(254, 44, 85, 0.3); }
+        .btn-external-cancel { width: 100%; background: transparent; color: var(--gray); border: 1px solid rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .modal-close-btn { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; background: rgba(255, 255, 255, 0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; color: var(--light); font-size: 16px; }
+        .logout-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 2800; opacity: 0; visibility: hidden; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .logout-modal-overlay.show { opacity: 1; visibility: visible; }
+        .logout-modal { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 32px; width: 100%; max-width: 340px; text-align: center; }
+        .logout-icon { width: 70px; height: 70px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; font-size: 28px; color: white; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3); }
+        .logout-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; color: var(--light); }
+        .logout-message { font-size: 14px; color: var(--gray); margin-bottom: 28px; line-height: 1.5; }
+        .logout-buttons { display: flex; flex-direction: column; gap: 12px; }
+        .logout-btn { width: 100%; padding: 16px; border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .logout-btn-confirm { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3); }
+        .logout-btn-cancel { background: rgba(255, 255, 255, 0.05); color: var(--gray); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease; display: flex; align-items: flex-end; justify-content: center; }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        .modal-content { background: var(--card); width: 100%; max-width: 414px; border-radius: 28px 28px 0 0; padding: 24px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal-overlay.show .modal-content { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .modal-title { font-size: 20px; font-weight: 700; }
+        .modal-close { width: 36px; height: 36px; background: rgba(255, 255, 255, 0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; color: var(--light); }
+        .upload-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+        .upload-option { background: rgba(255, 255, 255, 0.03); border: 2px dashed rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 30px 20px; text-align: center; cursor: pointer; }
+        .upload-option i { font-size: 32px; margin-bottom: 12px; color: var(--primary); }
+        .upload-option span { font-size: 14px; font-weight: 500; color: var(--gray-light); }
+        .file-input { display: none; }
+        .toast { position: fixed; top: 100px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--card); color: var(--light); padding: 14px 28px; border-radius: 28px; font-size: 14px; font-weight: 600; z-index: 3000; opacity: 0; transition: all 0.4s; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-card); }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast-icon { color: var(--success); }
+        .infinity-loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--darker); z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.4s ease; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; }
+        .infinity-loader-overlay.show { opacity: 1; visibility: visible; }
+        .infinity-loader-container { position: relative; width: 340px; height: 200px; display: flex; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; }
+        .infinity-pipe { position: relative; width: 280px; height: 140px; filter: drop-shadow(0 0 40px rgba(254, 44, 85, 0.3)); pointer-events: none; }
+        .infinity-svg { width: 100%; height: 100%; overflow: visible; }
+        .pipe-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-track-inner { fill: none; stroke: rgba(255, 255, 255, 0.03); stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-fluid { fill: none; stroke: url(#fluidGradient); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 480; stroke-dashoffset: 0; animation: fluidFlow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 12px rgba(254, 44, 85, 0.8)); }
+        .pipe-fluid-2 { fill: none; stroke: url(#fluidGradient2); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80 500; stroke-dashoffset: 250; animation: fluidFlow2 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 10px rgba(37, 244, 238, 0.6)); opacity: 0.9; }
+        .pipe-fluid-3 { fill: none; stroke: url(#fluidGradient3); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60 520; stroke-dashoffset: 400; animation: fluidFlow3 3s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.9)); opacity: 0.8; }
+        .pipe-core { fill: none; stroke: url(#coreGradient); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40 540; stroke-dashoffset: 0; animation: coreFlow 2s linear infinite; filter: drop-shadow(0 0 20px rgba(255, 255, 255, 1)); }
+        @keyframes fluidFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        @keyframes fluidFlow2 { 0% { stroke-dashoffset: 250; } 100% { stroke-dashoffset: -330; } }
+        @keyframes fluidFlow3 { 0% { stroke-dashoffset: 400; } 100% { stroke-dashoffset: -180; } }
+        @keyframes coreFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        .junction-point { position: absolute; width: 24px; height: 24px; background: radial-gradient(circle, rgba(254, 44, 85, 1) 0%, rgba(37, 244, 238, 0.8) 40%, transparent 70%); border-radius: 50%; top: 50%; transform: translateY(-50%); animation: junctionPulse 2s ease-in-out infinite; filter: blur(2px); }
+        .junction-point.left { left: 68px; animation-delay: 0s; }
+        .junction-point.right { right: 68px; animation-delay: 1s; }
+        @keyframes junctionPulse { 0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.4; filter: blur(2px) brightness(1); } 50% { transform: translateY(-50%) scale(1.8); opacity: 1; filter: blur(4px) brightness(1.5); } }
+        .center-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; z-index: 20; animation: logoBreathe 3s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); }
+        .center-logo::before { content: ''; position: absolute; inset: -4px; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent), var(--primary)); background-size: 300% 300%; border-radius: 20px; z-index: -1; animation: gradientRotate 4s linear infinite; opacity: 0.6; }
+        @keyframes logoBreathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); } 50% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 4px rgba(37, 244, 238, 0.4), 0 0 0 8px rgba(37, 244, 238, 0.15), 0 0 60px rgba(37, 244, 238, 0.8); } }
+        @keyframes gradientRotate { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .infinity-brand-text { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+        .infinity-brand-name { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #fff 0%, var(--secondary) 50%, var(--primary) 100%); background-size: 200% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 3s ease infinite; margin-bottom: 8px; letter-spacing: -0.5px; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .infinity-brand-tagline { font-size: 11px; color: rgba(255, 255, 255, 0.4); letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+        .ambient-glow { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(254, 44, 85, 0.15) 0%, transparent 60%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: ambientPulse 4s ease-in-out infinite; }
+        @keyframes ambientPulse { 0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); } }
+        .infinity-loading-text { margin-top: 40px; font-size: 16px; color: var(--gray); font-weight: 500; letter-spacing: 2px; animation: loadingTextPulse 2s ease-in-out infinite; pointer-events: none; }
+        @keyframes loadingTextPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .tap-hint { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); font-size: 12px; color: rgba(255, 255, 255, 0.3); letter-spacing: 1px; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        .infinity-loader-overlay.show .tap-hint { opacity: 1; animation: fadeInOut 2s ease-in-out infinite; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+        @media (min-width: 768px) { .app-container { border-left: 1px solid rgba(255, 255, 255, 0.05); border-right: 1px solid rgba(255, 255, 255, 0.05); } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="header-action" onclick="navigateWithLoader('back')"><i class="fas fa-arrow-left"></i></button>
+            <div class="header-title">Profile</div>
+            <button class="header-action" onclick="openSettings()"><i class="fas fa-cog"></i></button>
+        </div>
+
+        <div class="profile-hero">
+            <div class="profile-picture-container">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User&backgroundColor=b6e3f4" alt="Profile" class="profile-picture" id="profileImage">
+                <div class="profile-picture-edit" onclick="openImageUpload()"><i class="fas fa-camera"></i></div>
+            </div>
+            <div class="profile-name">
+                <span id="displayName">User</span>
+                <i class="fas fa-check-circle verified-badge" id="verifiedIcon" style="display: none;"></i>
+            </div>
+            <div class="profile-username" id="userHandle">@user</div>
+
+            <div class="activation-status inactive" id="activationStatus" onclick="handleActivationClick()">
+                <div class="status-icon"><i class="fas fa-lock" id="statusIcon"></i></div>
+                <div class="status-text">
+                    <div class="status-label">Account Status</div>
+                    <div class="status-value" id="statusText">Not Activated</div>
+                </div>
+                <i class="fas fa-chevron-right status-arrow"></i>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value" id="totalViews">0</div><div class="stat-label">Views</div></div>
+                <div class="stat-card"><div class="stat-value" id="totalLikes">0</div><div class="stat-label">Likes</div></div>
+                <div class="stat-card"><div class="stat-value" id="daysActive">1</div><div class="stat-label">Days Active</div></div>
+            </div>
+        </div>
+
+        <div class="withdraw-section">
+            <div class="withdraw-header">
+                <div class="withdraw-title">Available Balance</div>
+                <div class="withdraw-icon"><i class="fas fa-wallet"></i></div>
+            </div>
+            <div class="balance-amount"><span class="currency">₦</span><span class="amount" id="balanceAmount">0.00</span></div>
+            <button class="withdraw-btn locked" id="withdrawBtn" onclick="handleWithdraw()"><i class="fas fa-lock"></i><span id="withdrawBtnText">No Withdrawal Privileges</span></button>
+        </div>
+
+        <div class="current-plan-section">
+            <div class="current-plan-header">
+                <div class="current-plan-title">Current Plan</div>
+                <div class="current-plan-badge free" id="planBadge">FREE</div>
+            </div>
+            <div class="current-plan-info" id="planInfo">You are currently on the Free Plan. You cannot withdraw earnings on this plan. Upgrade to a paid plan to unlock withdrawals and earn more per video.</div>
+            
+            <!-- DIRECT INPUT FIELD (tick only, with loader) -->
+            <div class="direct-code-input">
+                <input type="text" id="directCodeInput" placeholder="Enter 8‑digit code" maxlength="8" autocomplete="off">
+                <button id="directActivateBtn" onclick="verifyDirectCode()"><i class="fas fa-check"></i></button>
+            </div>
+
+            <button class="activate-external-btn" onclick="handleActivationClick()"><i class="fas fa-key"></i> Open Code Modal</button>
+            <button class="activate-external-btn upgrade-plan-btn" onclick="openExternalActivation()"><i class="fas fa-crown"></i> Upgrade / Change Plan</button>
+        </div>
+
+        <div class="menu-section">
+            <div class="menu-item" onclick="navigateWithLoader('earnings.html')"><div class="menu-icon purple"><i class="fas fa-chart-line"></i></div><div class="menu-content"><div class="menu-label">Earnings History</div><div class="menu-sublabel">View your earning records</div></div><i class="fas fa-chevron-right menu-arrow"></i></div>
+            <div class="menu-item" onclick="navigateWithLoader('withdrawalhistory.html')"><div class="menu-icon blue"><i class="fas fa-history"></i></div><div class="menu-content"><div class="menu-label">Withdrawal History</div><div class="menu-sublabel">Track your past withdrawals</div></div><i class="fas fa-chevron-right menu-arrow"></i></div>
+            <div class="menu-item" onclick="navigateWithLoader('refer.html')"><div class="menu-icon green"><i class="fas fa-users"></i></div><div class="menu-content"><div class="menu-label">Referrals</div><div class="menu-sublabel">Invite friends and earn more</div></div><i class="fas fa-chevron-right menu-arrow"></i></div>
+            <div class="menu-item" onclick="navigateWithLoader('support.html')"><div class="menu-icon orange"><i class="fas fa-headset"></i></div><div class="menu-content"><div class="menu-label">Help & Support</div><div class="menu-sublabel">Contact our support team</div></div><i class="fas fa-chevron-right menu-arrow"></i></div>
+            <div class="menu-item" onclick="showLogoutModal()"><div class="menu-icon red"><i class="fas fa-sign-out-alt"></i></div><div class="menu-content"><div class="menu-label">Logout</div><div class="menu-sublabel">Sign out of your account</div></div><i class="fas fa-chevron-right menu-arrow"></i></div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="navigateWithLoader('dashboard.html')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="nav-item" onclick="navigateWithLoader('discover.html')"><i class="fas fa-compass"></i><span>Discover</span></div>
+        <div class="nav-item add" onclick="navigateWithLoader('create.html')"><i class="fas fa-plus"></i></div>
+        <div class="nav-item" onclick="navigateWithLoader('inbox.html')"><i class="fas fa-comment-dots"></i><span>Inbox</span></div>
+        <div class="nav-item active" onclick="goToProfile()"><i class="fas fa-user"></i><span>Profile</span></div>
+    </div>
+
+    <!-- Code Activation Modal -->
+    <div class="code-modal-overlay" id="codeModal" onclick="closeCodeModal(event)">
+        <div class="code-modal" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="closeCodeModal()"><i class="fas fa-times"></i></button>
+            <div class="code-modal-header">
+                <div class="code-modal-icon"><i class="fas fa-key"></i></div>
+                <div class="code-modal-title">Enter Activation Code</div>
+                <div class="code-modal-subtitle">Enter the 8-character code sent to your email</div>
+            </div>
+            
+            <div class="code-input-container" id="codeInputContainer">
+                <input type="text" class="code-input" maxlength="1" data-index="0">
+                <input type="text" class="code-input" maxlength="1" data-index="1">
+                <input type="text" class="code-input" maxlength="1" data-index="2">
+                <input type="text" class="code-input" maxlength="1" data-index="3">
+                <input type="text" class="code-input" maxlength="1" data-index="4">
+                <input type="text" class="code-input" maxlength="1" data-index="5">
+                <input type="text" class="code-input" maxlength="1" data-index="6">
+                <input type="text" class="code-input" maxlength="1" data-index="7">
+            </div>
+            
+            <div class="security-warning-box">
+                <i class="fas fa-shield-alt"></i>
+                <div class="warning-content">
+                    <div class="warning-title"><i class="fas fa-lock" style="margin-right: 6px;"></i>CODE IS NOT SHAREABLE</div>
+                    <div class="warning-text">
+                        This activation code is strictly personal and tied to your account. 
+                        <strong style="color: var(--primary);">Never share this code with anyone</strong>, 
+                        including people claiming to be ScrollEarn staff. Sharing your code will result in 
+                        immediate account suspension and loss of all earnings.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="code-status" id="codeStatus"></div>
+            
+            <div class="code-actions">
+                <button class="btn-verify" id="verifyBtn" onclick="verifyActivationCode()" disabled>
+                    <i class="fas fa-unlock"></i> Activate Account
+                </button>
+                <button class="btn-get-code" onclick="openExternalActivation()">
+                    <i class="fas fa-external-link-alt"></i> I don't have a code - Get one
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="external-modal-overlay" id="externalModal" onclick="closeExternalModal(event)">
+        <div class="external-modal" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="closeExternalModal()"><i class="fas fa-times"></i></button>
+            <div class="external-modal-header">
+                <div class="external-modal-icon"><i class="fas fa-external-link-alt"></i></div>
+                <div class="external-modal-title">Get Activation Code</div>
+                <div class="external-modal-subtitle">Visit our website to purchase an activation code</div>
+            </div>
+            <div class="external-warning-box"><i class="fas fa-exclamation-triangle"></i><div class="external-warning-text"><strong>Important:</strong> After payment on the website, you'll receive an activation code via email. Return here to enter it.</div></div>
+            <div class="external-steps">
+                <div class="external-step"><div class="external-step-number">1</div><div class="external-step-content"><div class="external-step-title">Select Plan</div><div class="external-step-desc">Choose Basic, Premium, or VIP</div></div></div>
+                <div class="external-step"><div class="external-step-number">2</div><div class="external-step-content"><div class="external-step-title">Make Payment</div><div class="external-step-desc">Pay securely via Flutterwave/Paystack</div></div></div>
+                <div class="external-step"><div class="external-step-number">3</div><div class="external-step-content"><div class="external-step-title">Check Email</div><div class="external-step-desc">Receive your activation code</div></div></div>
+                <div class="external-step"><div class="external-step-number">4</div><div class="external-step-content"><div class="external-step-title">Enter Code</div><div class="external-step-desc">Return to app and activate</div></div></div>
+            </div>
+            <div class="external-actions">
+                <button class="btn-external-confirm" onclick="proceedToExternalActivation()"><i class="fas fa-external-link-alt"></i> Go to Website</button>
+                <button class="btn-external-cancel" onclick="closeExternalModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="uploadModal" onclick="closeImageUpload(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header"><div class="modal-title">Change Profile Picture</div><button class="modal-close" onclick="closeImageUpload()"><i class="fas fa-times"></i></button></div>
+            <div class="upload-options">
+                <div class="upload-option" onclick="triggerFileInput()"><i class="fas fa-images"></i><span>Choose from Gallery</span></div>
+                <div class="upload-option" onclick="takePhoto()"><i class="fas fa-camera"></i><span>Take Photo</span></div>
+            </div>
+            <input type="file" class="file-input" id="fileInput" accept="image/*" onchange="handleImageSelect(event)">
+        </div>
+    </div>
+
+    <div class="logout-modal-overlay" id="logoutModal" onclick="closeLogoutModal(event)">
+        <div class="logout-modal" onclick="event.stopPropagation()">
+            <div class="logout-icon"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="logout-title">Logout</div>
+            <div class="logout-message">Are you sure you want to logout from your account?</div>
+            <div class="logout-buttons">
+                <button class="logout-btn logout-btn-confirm" onclick="confirmLogout()"><i class="fas fa-sign-out-alt"></i> Yes, Logout</button>
+                <button class="logout-btn logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="infinity-loader-overlay" id="infinityLoader">
+        <div class="ambient-glow"></div>
+        <div class="infinity-loader-container">
+            <div class="infinity-pipe">
+                <div class="junction-point left"></div><div class="junction-point right"></div>
+                <svg class="infinity-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="fluidGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#fe2c55;stop-opacity:0.9" /><stop offset="25%" style="stop-color:#ff6b8a;stop-opacity:1" /><stop offset="50%" style="stop-color:#fe2c55;stop-opacity:0.9" /><stop offset="75%" style="stop-color:#25f4ee;stop-opacity:1" /><stop offset="100%" style="stop-color:#fe2c55;stop-opacity:0.9" /></linearGradient>
+                        <linearGradient id="fluidGradient2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#25f4ee;stop-opacity:0.7" /><stop offset="50%" style="stop-color:#6afff8;stop-opacity:0.9" /><stop offset="100%" style="stop-color:#25f4ee;stop-opacity:0.7" /></linearGradient>
+                        <linearGradient id="fluidGradient3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#ffd700;stop-opacity:0.6" /><stop offset="50%" style="stop-color:#ffaa00;stop-opacity:0.9" /><stop offset="100%" style="stop-color:#ffd700;stop-opacity:0.6" /></linearGradient>
+                        <linearGradient id="coreGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" /><stop offset="50%" style="stop-color:#ffd700;stop-opacity:1" /><stop offset="100%" style="stop-color:#ffffff;stop-opacity:1" /></linearGradient>
+                    </defs>
+                    <path class="pipe-track" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-track-inner" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-2" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-3" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-core" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                </svg>
+                <div class="center-logo"><i class="fas fa-infinity"></i></div>
+            </div>
+            <div class="infinity-brand-text"><div class="infinity-brand-name">ScrollEarn</div><div class="infinity-brand-tagline">Scroll. Earn. Repeat.</div></div>
+        </div>
+        <div class="infinity-loading-text">TRANSITING...</div>
+        <div class="tap-hint">TAP ANYWHERE TO CANCEL</div>
+    </div>
+
+    <div class="toast" id="toast"><i class="fas fa-check-circle toast-icon"></i><span id="toastMessage">Action completed!</span></div>
+
+    <script>
+        // ACTIVATION WEBSITE URL - UPDATED TO THE PROVIDED PURCHASE LINK
+        const ACTIVATION_WEBSITE_URL = 'https://scrollearnpro-plans.vercel.app/';
+        
+        let currentEmail = localStorage.getItem('currentEmail') || '';
+        let currentNick = localStorage.getItem('currentNick') || 'User';
+        let currentEarnings = parseFloat(localStorage.getItem('scrollEarnings')) || 0;
+        let isActivated = localStorage.getItem('isActivated') === 'true';
+        let currentTier = localStorage.getItem('currentTier') || 'free';
+        let scrollCount = parseInt(localStorage.getItem('scrollCount')) || 0;
+        let likedVideos = new Set(JSON.parse(localStorage.getItem('likedVideos') || '[]'));
+        let profileImage = localStorage.getItem('profileImage') || '';
+        let navigationTimeoutId = null;
+
+        const PLAN_CONFIG = {
+            free: { name: 'FREE', class: 'free', price: 0, scrollRate: 0, likeRate: 0, minWithdrawal: null, canWithdraw: false, info: 'You are currently on the Free Plan. You cannot withdraw earnings on this plan. Upgrade to a paid plan to unlock withdrawals and earn more per video.' },
+            basic: { name: 'BASIC', class: 'basic', price: 5500, scrollRate: 750, likeRate: 600, minWithdrawal: 2000, canWithdraw: true, info: 'You are on the Basic Plan. Earn ₦750 per video and ₦600 per like. Minimum withdrawal is ₦2,000.' },
+            premium: { name: 'PREMIUM', class: 'premium', price: 7500, scrollRate: 1500, likeRate: 1000, minWithdrawal: 5000, canWithdraw: true, info: 'You are on the Premium Plan. Earn ₦1,500 per video and ₦1,000 per like. Minimum withdrawal is ₦5,000.' },
+            vip: { name: 'VIP', class: 'vip', price: 15000, scrollRate: 5000, likeRate: 2000, minWithdrawal: 1000, canWithdraw: true, info: 'You are on the VIP Plan. Earn ₦5,000 per video and ₦2,000 per like. Unlimited withdrawals!' }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            handleBackNavigation();
+            checkAuth();
+            loadCurrentAccountData();
+            updateProfileUI();
+            updateBalance();
+            updateActivationStatus();
+            updatePlanDetails();
+            updateStats();
+            updateWithdrawButton();
+            initializeCodeInputs();
+            checkPendingActivation();
+        });
+        
+        function handleBackNavigation() {
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) { hideInfinityLoader(); }
+            });
+            if (window.performance && window.performance.getEntriesByType) {
+                const navigationEntries = window.performance.getEntriesByType('navigation');
+                if (navigationEntries.length > 0 && navigationEntries[0].type === 'back_forward') {
+                    hideInfinityLoader();
+                }
+            }
+            hideInfinityLoader();
+        }
+
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('loggedIn') === 'yes';
+            const hasCurrentEmail = localStorage.getItem('currentEmail');
+            if (!isLoggedIn || !hasCurrentEmail) { navigateWithLoader('login.html'); }
+        }
+
+        function loadCurrentAccountData() {
+            currentEmail = localStorage.getItem('currentEmail') || '';
+            currentNick = localStorage.getItem('currentNick') || 'User';
+            currentEarnings = parseFloat(localStorage.getItem('scrollEarnings')) || 0;
+            isActivated = localStorage.getItem('isActivated') === 'true';
+            currentTier = localStorage.getItem('currentTier') || 'free';
+            scrollCount = parseInt(localStorage.getItem('scrollCount')) || 0;
+            likedVideos = new Set(JSON.parse(localStorage.getItem('likedVideos') || '[]'));
+            profileImage = localStorage.getItem('profileImage') || '';
+        }
+
+        function updateProfileUI() {
+            document.getElementById('displayName').textContent = currentNick;
+            const emailUsername = currentEmail.split('@')[0];
+            document.getElementById('userHandle').textContent = '@' + emailUsername;
+            if (profileImage) { document.getElementById('profileImage').src = profileImage; }
+            const verifiedIcon = document.getElementById('verifiedIcon');
+            if (isActivated) { verifiedIcon.style.display = 'inline-block'; } else { verifiedIcon.style.display = 'none'; }
+        }
+
+        function updateBalance() {
+            document.getElementById('balanceAmount').textContent = currentEarnings.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateWithdrawButton() {
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const config = PLAN_CONFIG[currentTier];
+            if (!isActivated || !config.canWithdraw) {
+                withdrawBtn.classList.add('locked');
+                withdrawBtn.innerHTML = '<i class="fas fa-lock"></i> <span id="withdrawBtnText">No Withdrawal Privileges</span>';
+            } else {
+                withdrawBtn.classList.remove('locked');
+                withdrawBtn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Withdraw Funds';
+            }
+        }
+
+        function updateActivationStatus() {
+            const statusEl = document.getElementById('activationStatus');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+            if (isActivated) {
+                statusEl.classList.remove('inactive'); statusEl.classList.add('active');
+                statusIcon.className = 'fas fa-check';
+                statusText.textContent = 'Activated';
+                statusText.style.color = 'var(--success)';
+            } else {
+                statusEl.classList.remove('active'); statusEl.classList.add('inactive');
+                statusIcon.className = 'fas fa-lock';
+                statusText.textContent = 'Not Activated';
+                statusText.style.color = 'var(--warning)';
+            }
+        }
+
+        function updatePlanDetails() {
+            const config = PLAN_CONFIG[currentTier] || PLAN_CONFIG.free;
+            const badge = document.getElementById('planBadge');
+            badge.textContent = config.name;
+            badge.className = 'current-plan-badge ' + config.class;
+            document.getElementById('planInfo').textContent = config.info;
+        }
+
+        function updateStats() {
+            document.getElementById('totalViews').textContent = scrollCount.toLocaleString();
+            document.getElementById('totalLikes').textContent = likedVideos.size.toLocaleString();
+            const joinDate = localStorage.getItem('joinDate');
+            if (joinDate) {
+                const days = Math.floor((Date.now() - new Date(joinDate).getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                document.getElementById('daysActive').textContent = days;
+            }
+        }
+
+        // CODE ACTIVATION SYSTEM
+        function handleActivationClick() {
+            if (isActivated) {
+                showToast('Your account is already activated!', 'info');
+                return;
+            }
+            showCodeModal();
+        }
+
+        function showCodeModal() {
+            document.getElementById('codeModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => {
+                document.querySelector('.code-input[data-index="0"]').focus();
+            }, 300);
+        }
+
+        function closeCodeModal(event) {
+            if (!event || event.target.id === 'codeModal') {
+                document.getElementById('codeModal').classList.remove('show');
+                document.body.style.overflow = '';
+                clearCodeInputs();
+            }
+        }
+
+        function initializeCodeInputs() {
+            const inputs = document.querySelectorAll('.code-input');
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => handleCodeInput(e, index));
+                input.addEventListener('keydown', (e) => handleCodeKeydown(e, index));
+                input.addEventListener('paste', (e) => handleCodePaste(e));
+            });
+        }
+
+        function handleCodeInput(e, index) {
+            const input = e.target;
+            const value = input.value.toUpperCase();
+            input.value = value;
+            
+            if (value) {
+                input.classList.add('filled');
+                if (index < 7) {
+                    document.querySelector(`.code-input[data-index="${index + 1}"]`).focus();
+                }
+            } else {
+                input.classList.remove('filled');
+            }
+            
+            checkCodeComplete();
+        }
+
+        function handleCodeKeydown(e, index) {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                document.querySelector(`.code-input[data-index="${index - 1}"]`).focus();
+            }
+        }
+
+        function handleCodePaste(e) {
+            e.preventDefault();
+            const pastedData = e.clipboardData.getData('text').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+            const inputs = document.querySelectorAll('.code-input');
+            
+            pastedData.split('').forEach((char, i) => {
+                if (inputs[i]) {
+                    inputs[i].value = char;
+                    inputs[i].classList.add('filled');
+                }
+            });
+            
+            if (pastedData.length === 8) {
+                inputs[7].focus();
+            } else if (inputs[pastedData.length]) {
+                inputs[pastedData.length].focus();
+            }
+            
+            checkCodeComplete();
+        }
+
+        function checkCodeComplete() {
+            const inputs = document.querySelectorAll('.code-input');
+            const code = Array.from(inputs).map(input => input.value).join('');
+            const verifyBtn = document.getElementById('verifyBtn');
+            
+            if (code.length === 8) {
+                verifyBtn.disabled = false;
+            } else {
+                verifyBtn.disabled = true;
+            }
+        }
+
+        function clearCodeInputs() {
+            const inputs = document.querySelectorAll('.code-input');
+            inputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            document.getElementById('codeStatus').textContent = '';
+            document.getElementById('codeStatus').className = 'code-status';
+            document.getElementById('verifyBtn').disabled = true;
+        }
+
+        function getEnteredCode() {
+            const inputs = document.querySelectorAll('.code-input');
+            return Array.from(inputs).map(input => input.value.toUpperCase()).join('');
+        }
+
+        function verifyActivationCode() {
+            const code = getEnteredCode();
+            const statusEl = document.getElementById('codeStatus');
+            const verifyBtn = document.getElementById('verifyBtn');
+            
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            
+            setTimeout(() => {
+                const validCode = validateCode(code);
+                
+                if (validCode) {
+                    statusEl.textContent = '✓ Code verified! Activating...';
+                    statusEl.className = 'code-status success';
+                    
+                    activateAccountWithCode(validCode.plan);
+                    
+                    setTimeout(() => {
+                        closeCodeModal();
+                        showToast('Account activated successfully!', 'success');
+                    }, 1500);
+                } else {
+                    statusEl.textContent = '✗ Invalid, expired, or already used code';
+                    statusEl.className = 'code-status error';
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = '<i class="fas fa-unlock"></i> Activate Account';
+                    
+                    const container = document.getElementById('codeInputContainer');
+                    container.style.animation = 'shake 0.5s';
+                    setTimeout(() => container.style.animation = '', 500);
+                }
+            }, 1500);
+        }
+
+        function validateCode(code) {
+            const codeDatabase = JSON.parse(localStorage.getItem('activationCodes') || '[]');
+            const foundCode = codeDatabase.find(c => 
+                c.code === code && 
+                !c.used && 
+                new Date(c.expiresAt) > new Date()
+            );
+            
+            if (foundCode) {
+                foundCode.used = true;
+                foundCode.usedBy = currentEmail;
+                foundCode.usedAt = new Date().toISOString();
+                localStorage.setItem('activationCodes', JSON.stringify(codeDatabase));
+                return foundCode;
+            }
+            
+            // Demo codes
+            if (code === 'SCROLL24') return { plan: 'basic' };
+            if (code === 'PREMIUM1') return { plan: 'premium' };
+            if (code === 'VIP2024XX') return { plan: 'vip' };
+            
+            return null;
+        }
+
+        function activateAccountWithCode(plan) {
+            isActivated = true;
+            currentTier = plan;
+            
+            localStorage.setItem('isActivated', 'true');
+            localStorage.setItem('currentTier', plan);
+            localStorage.setItem('activationDate', new Date().toISOString());
+            localStorage.setItem('activationMethod', 'code');
+            
+            saveCurrentAccountData();
+            updateActivationStatus();
+            updatePlanDetails();
+            updateWithdrawButton();
+            updateProfileUI();
+            
+            sendActivationNotification(plan);
+        }
+
+        function sendActivationNotification(plan) {
+            const planNames = { basic: 'Basic', premium: 'Premium', vip: 'VIP' };
+            const notification = {
+                id: Date.now(),
+                type: 'activation',
+                title: 'Account Activated!',
+                message: `Welcome to ${planNames[plan]} Plan. Your account is now fully activated with a unique code tied only to your account. Never share your activation code with anyone. Start earning now!`,
+                timestamp: new Date().toISOString(),
+                read: false,
+                icon: 'fa-check-circle',
+                color: 'var(--success)'
+            };
+            
+            let notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+            notifications.unshift(notification);
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            
+            addToInbox(notification);
+        }
+
+        function addToInbox(notification) {
+            let inbox = JSON.parse(localStorage.getItem('inboxMessages') || '[]');
+            inbox.unshift({
+                id: notification.id,
+                sender: 'ScrollEarn Security Team',
+                avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=SE&backgroundColor=fe2c55',
+                subject: notification.title,
+                preview: 'Your account has been successfully activated with a secure, non-transferable code.',
+                time: 'Just now',
+                read: false,
+                type: 'system',
+                fullMessage: notification.message + '\n\n⚠️ SECURITY REMINDER: This activation code is strictly personal and non-shareable. Sharing your code violates our Terms of Service and will result in immediate account suspension and forfeiture of all earnings.\n\nIf you did not authorize this activation, contact support immediately.'
+            });
+            localStorage.setItem('inboxMessages', JSON.stringify(inbox));
+        }
+
+        function checkPendingActivation() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('activation') === 'pending') {
+                showToast('Welcome back! Enter your activation code to complete setup.', 'info');
+                setTimeout(() => showCodeModal(), 1000);
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
+        function openExternalActivation() {
+            closeCodeModal();
+            showExternalActivationModal();
+        }
+
+        function showExternalActivationModal() {
+            document.getElementById('externalModal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeExternalModal(event) {
+            if (!event || event.target.id === 'externalModal') {
+                document.getElementById('externalModal').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function proceedToExternalActivation() {
+            const userEmail = encodeURIComponent(currentEmail);
+            const returnUrl = encodeURIComponent(window.location.origin + '/profile.html?activation=pending');
+            const activationUrl = ACTIVATION_WEBSITE_URL + '?email=' + userEmail + '&return=' + returnUrl;
+            window.open(activationUrl, '_system');
+            closeExternalModal();
+            showToast('Opening activation website...', 'info');
+        }
+
+        // NEW: verify from direct input with loading state
+        async function verifyDirectCode() {
+            const codeInput = document.getElementById('directCodeInput');
+            const btn = document.getElementById('directActivateBtn');
+            const originalIcon = btn.innerHTML;
+            
+            const code = codeInput.value.trim().toUpperCase();
+            if (!code) {
+                showToast('Please enter an activation code', 'error');
+                return;
+            }
+            
+            // Show loader on button
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            // Simulate a short delay to make loader visible (optional, but adds polish)
+            setTimeout(() => {
+                const validCode = validateCode(code);
+                if (validCode) {
+                    activateAccountWithCode(validCode.plan);
+                    codeInput.value = '';
+                    showToast('Account activated successfully!', 'success');
+                } else {
+                    showToast('Invalid, expired, or already used code', 'error');
+                    codeInput.value = '';
+                }
+                // Restore button
+                btn.disabled = false;
+                btn.innerHTML = originalIcon;
+            }, 800);
+        }
+
+        function showInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => { loader.addEventListener('click', handleLoaderTap); }, 100);
+        }
+        
+        function handleLoaderTap(e) {
+            if(e) { e.preventDefault(); e.stopPropagation(); }
+            hideInfinityLoader();
+            showToast('Navigation cancelled', 'info');
+        }
+
+        function hideInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.remove('show');
+            document.body.style.overflow = '';
+            loader.removeEventListener('click', handleLoaderTap);
+            if (navigationTimeoutId) { clearTimeout(navigationTimeoutId); navigationTimeoutId = null; }
+        }
+
+        function navigateWithLoader(destination) {
+            const loader = document.getElementById('infinityLoader');
+            if (loader.classList.contains('show')) { return; }
+            showInfinityLoader();
+            navigationTimeoutId = setTimeout(() => {
+                if (destination === 'back') { window.history.back(); } else { window.location.href = destination; }
+            }, 3500);
+        }
+
+        function handleWithdraw() {
+            const config = PLAN_CONFIG[currentTier];
+            if (!isActivated || !config.canWithdraw) { showCodeModal(); return; }
+            if (currentEarnings < config.minWithdrawal) { showToast('Minimum withdrawal is ₦' + config.minWithdrawal.toLocaleString(), 'error'); return; }
+            navigateWithLoader('withdraw.html');
+        }
+
+        function saveCurrentAccountData() {
+            let accounts = JSON.parse(localStorage.getItem('allAccounts') || '[]');
+            const accountIndex = accounts.findIndex(a => a.email === currentEmail);
+            if (accountIndex !== -1) {
+                accounts[accountIndex] = { ...accounts[accountIndex], earnings: currentEarnings, tier: currentTier, isActivated: isActivated, scrollCount: scrollCount, likedVideos: Array.from(likedVideos), profileImage: profileImage };
+                localStorage.setItem('allAccounts', JSON.stringify(accounts));
+            }
+        }
+
+        function openImageUpload() { document.getElementById('uploadModal').classList.add('show'); }
+        function closeImageUpload(event) { if (!event || event.target.id === 'uploadModal') { document.getElementById('uploadModal').classList.remove('show'); } }
+        function triggerFileInput() { document.getElementById('fileInput').click(); }
+        function takePhoto() { showToast('Camera feature coming soon!', 'info'); closeImageUpload(); }
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { showToast('Please select an image file', 'error'); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast('Image size must be less than 5MB', 'error'); return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageUrl = e.target.result;
+                document.getElementById('profileImage').src = imageUrl;
+                profileImage = imageUrl;
+                localStorage.setItem('profileImage', imageUrl);
+                saveCurrentAccountData();
+                showToast('Profile picture updated!', 'success');
+                closeImageUpload();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function goBack() { navigateWithLoader('back'); }
+        function goToHome() { navigateWithLoader('dashboard.html'); }
+        function goToProfile() { }
+        function openSettings() { showToast('Settings coming soon!', 'info'); }
+
+        function showLogoutModal() { document.getElementById('logoutModal').classList.add('show'); document.body.style.overflow = 'hidden'; }
+        function closeLogoutModal(event) { if (!event || event.target.id === 'logoutModal') { document.getElementById('logoutModal').classList.remove('show'); document.body.style.overflow = ''; } }
+        function confirmLogout() {
+            closeLogoutModal();
+            saveCurrentAccountData();
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('currentEmail');
+            localStorage.removeItem('currentNick');
+            navigateWithLoader('login.html');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            if (type === 'error') { toastIcon.className = 'fas fa-exclamation-circle toast-icon'; toastIcon.style.color = '#ef4444'; }
+            else if (type === 'info') { toastIcon.className = 'fas fa-info-circle toast-icon'; toastIcon.style.color = '#3b82f6'; }
+            else { toastIcon.className = 'fas fa-check-circle toast-icon'; toastIcon.style.color = 'var(--success)'; }
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 2500);
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'scrollEarnings') { currentEarnings = parseFloat(e.newValue) || 0; updateBalance(); saveCurrentAccountData(); }
+            if (e.key === 'isActivated') { isActivated = e.newValue === 'true'; updateActivationStatus(); updateProfileUI(); updateWithdrawButton(); saveCurrentAccountData(); }
+            if (e.key === 'currentTier') { currentTier = e.newValue || 'free'; updatePlanDetails(); saveCurrentAccountData(); }
+        });
+        
+        window.addEventListener('beforeunload', () => { saveCurrentAccountData(); });
+
+        setInterval(() => {
+            const fluid = document.querySelector('.pipe-fluid');
+            const fluid2 = document.querySelector('.pipe-fluid-2');
+            const fluid3 = document.querySelector('.pipe-fluid-3');
+            const core = document.querySelector('.pipe-core');
+            if(fluid) {
+                fluid.style.animationDuration = '2.5s';
+                if(fluid2) fluid2.style.animationDuration = '2.5s';
+                if(fluid3) fluid3.style.animationDuration = '2s';
+                if(core) core.style.animationDuration = '1.5s';
+                setTimeout(() => {
+                    fluid.style.animationDuration = '4s';
+                    if(fluid2) fluid2.style.animationDuration = '4s';
+                    if(fluid3) fluid3.style.animationDuration = '3s';
+                    if(core) core.style.animationDuration = '2s';
+                }, 800);
+            }
+        }, 6000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScrollEarn Pro - Inbox</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* [PRESERVING ALL YOUR ORIGINAL CSS] */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #fe2c55; --primary-dark: #e02648; --secondary: #25f4ee; --accent: #ffd700;
+            --dark: #0a0a0f; --darker: #050508; --card: #12121a; --light: #ffffff;
+            --gray: #8a8b91; --gray-light: #b0b1b5; --success: #00d084; --warning: #ffa500;
+            --gradient-primary: linear-gradient(135deg, #fe2c55 0%, #ff6b6b 100%);
+            --gradient-secondary: linear-gradient(135deg, #25f4ee 0%, #00d084 100%);
+            --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--darker); color: var(--light); min-height: 100vh; }
+        .app-container { max-width: 414px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 100px; }
+        .header { position: sticky; top: 0; left: 0; right: 0; height: 60px; display: flex; align-items: center; justify-content: space-between; z-index: 100; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(20px); padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .header-title { font-size: 18px; font-weight: 700; }
+        .header-action { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.05); border-radius: 12px; cursor: pointer; font-size: 18px; border: none; color: var(--light); position: relative; }
+        .header-badge { position: absolute; top: -2px; right: -2px; width: 18px; height: 18px; background: var(--primary); border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--dark); }
+        .tabs { display: flex; padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .tab { flex: 1; padding: 16px; text-align: center; font-size: 14px; font-weight: 600; color: var(--gray); cursor: pointer; position: relative; }
+        .tab.active { color: var(--light); }
+        .tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 3px; background: var(--gradient-primary); border-radius: 3px 3px 0 0; }
+        .tab-badge { background: var(--primary); color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: 6px; }
+        .messages-list { padding: 0 20px; }
+        .message-item { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.03); cursor: pointer; }
+        .message-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; position: relative; flex-shrink: 0; }
+        .message-avatar.system { background: var(--gradient-secondary); }
+        .message-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .online-indicator { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; background: var(--success); border-radius: 50%; border: 3px solid var(--card); }
+        .message-content { flex: 1; min-width: 0; }
+        .message-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .message-sender { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+        .message-sender i { color: var(--secondary); font-size: 12px; }
+        .message-time { font-size: 12px; color: var(--gray); }
+        .message-preview { font-size: 14px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .message-preview.unread { color: var(--light); font-weight: 500; }
+        .message-status { display: flex; align-items: center; gap: 4px; }
+        .unread-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; }
+        .read-check { color: var(--secondary); font-size: 14px; }
+        .notifications-section { padding: 0 20px; }
+        .notification-item { background: var(--card); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 16px; }
+        .notification-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .notification-icon.earning { background: rgba(0, 208, 132, 0.15); color: var(--success); }
+        .notification-icon.system { background: rgba(254, 44, 85, 0.15); color: var(--primary); }
+        .notification-icon.promo { background: rgba(255, 215, 0, 0.15); color: var(--accent); }
+        .notification-content { flex: 1; }
+        .notification-title { font-weight: 600; margin-bottom: 4px; }
+        .notification-text { font-size: 14px; color: var(--gray); line-height: 1.4; margin-bottom: 8px; }
+        .notification-time { font-size: 12px; color: var(--gray); }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-icon { width: 100px; height: 100px; background: rgba(255, 255, 255, 0.03); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 40px; color: var(--gray); }
+        .empty-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .empty-text { font-size: 14px; color: var(--gray); margin-bottom: 24px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 80px; background: rgba(5, 5, 8, 0.95); backdrop-filter: blur(30px); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); z-index: 100; max-width: 414px; margin: 0 auto; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--gray); font-size: 11px; font-weight: 500; text-decoration: none; position: relative; }
+        .nav-item i { font-size: 24px; } .nav-item.active { color: var(--light); }
+        .nav-item.add { background: var(--gradient-primary); width: 60px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 26px; margin-top: -20px; border: 4px solid var(--dark); box-shadow: 0 0 30px rgba(254, 44, 85, 0.3); }
+        .nav-badge { position: absolute; top: -5px; right: 5px; width: 18px; height: 18px; background: var(--primary); border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        
+        /* Loader CSS */
+        .infinity-loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--darker); z-index: 9999; opacity: 0; visibility: hidden; transition: all 0.4s ease; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; }
+        .infinity-loader-overlay.show { opacity: 1; visibility: visible; }
+        .infinity-loader-container { position: relative; width: 340px; height: 200px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .infinity-pipe { position: relative; width: 280px; height: 140px; filter: drop-shadow(0 0 40px rgba(254, 44, 85, 0.3)); }
+        .infinity-svg { width: 100%; height: 100%; overflow: visible; }
+        .pipe-track { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; }
+        .pipe-fluid { fill: none; stroke: url(#fluidGradient); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 480; stroke-dashoffset: 0; animation: fluidFlow 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 12px rgba(254, 44, 85, 0.8)); }
+        .pipe-fluid-2 { fill: none; stroke: url(#fluidGradient2); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80 500; stroke-dashoffset: 250; animation: fluidFlow2 4s cubic-bezier(0.4, 0, 0.2, 1) infinite; filter: drop-shadow(0 0 10px rgba(37, 244, 238, 0.6)); opacity: 0.9; }
+        @keyframes fluidFlow { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -580; } }
+        @keyframes fluidFlow2 { 0% { stroke-dashoffset: 250; } 100% { stroke-dashoffset: -330; } }
+        .center-logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: white; z-index: 20; animation: logoBreathe 3s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.3), 0 0 0 8px rgba(254, 44, 85, 0.1), 0 0 40px rgba(254, 44, 85, 0.6); }
+        @keyframes logoBreathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
+        .infinity-brand-text { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); text-align: center; }
+        .infinity-brand-name { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #fff 0%, var(--secondary) 50%, var(--primary) 100%); background-size: 200% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 3s ease infinite; }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .infinity-brand-tagline { font-size: 11px; color: rgba(255, 255, 255, 0.4); letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+        .infinity-loading-text { margin-top: 40px; font-size: 16px; color: var(--gray); font-weight: 500; letter-spacing: 2px; animation: loadingTextPulse 2s ease-in-out infinite; }
+        @keyframes loadingTextPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .tap-hint { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); font-size: 12px; color: rgba(255, 255, 255, 0.3); letter-spacing: 1px; opacity: 0; }
+        .infinity-loader-overlay.show .tap-hint { opacity: 1; animation: fadeInOut 2s ease-in-out infinite; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="header-action" onclick="navigateWithLoader('back')"><i class="fas fa-arrow-left"></i></button>
+            <div class="header-title">Inbox</div>
+            <button class="header-action" onclick="markAllRead()"><i class="fas fa-check-double"></i></button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('messages')">Messages <span class="tab-badge" id="msgBadge">0</span></div>
+            <div class="tab" onclick="switchTab('notifications')">Notifications <span class="tab-badge" id="notifBadge">0</span></div>
+        </div>
+
+        <div id="messagesSection" class="messages-list"></div>
+        <div id="notificationsSection" class="notifications-section" style="display: none;"></div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="navigateWithLoader('dashboard.html')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="nav-item" onclick="navigateWithLoader('discover.html')"><i class="fas fa-compass"></i><span>Discover</span></div>
+        <div class="nav-item add" onclick="navigateWithLoader('create.html')"><i class="fas fa-plus"></i></div>
+        <div class="nav-item active" onclick="goToInbox()"><i class="fas fa-comment-dots"></i><span>Inbox</span><span class="nav-badge" id="totalBadge" style="display:none;">0</span></div>
+        <div class="nav-item" onclick="navigateWithLoader('profile.html')"><i class="fas fa-user"></i><span>Profile</span></div>
+    </div>
+
+    <div class="infinity-loader-overlay" id="infinityLoader">
+        <div class="infinity-loader-container">
+            <div class="infinity-pipe">
+                <svg class="infinity-svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+                    <defs>
+                        <linearGradient id="fluidGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#fe2c55;stop-opacity:0.9" /><stop offset="50%" style="stop-color:#ff6b8a;stop-opacity:1" /><stop offset="100%" style="stop-color:#25f4ee;stop-opacity:0.9" /></linearGradient>
+                        <linearGradient id="fluidGradient2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#25f4ee;stop-opacity:0.7" /><stop offset="100%" style="stop-color:#6afff8;stop-opacity:0.9" /></linearGradient>
+                    </defs>
+                    <path class="pipe-track" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                    <path class="pipe-fluid-2" d="M60,60 C60,15 110,15 110,60 C110,105 160,105 160,60 C160,15 110,15 110,60 C110,105 60,105 60,60 Z" />
+                </svg>
+                <div class="center-logo"><i class="fas fa-infinity"></i></div>
+            </div>
+            <div class="infinity-brand-text"><div class="infinity-brand-name">ScrollEarn</div><div class="infinity-brand-tagline">Scroll. Earn. Repeat.</div></div>
+        </div>
+        <div class="infinity-loading-text">TRANSITING...</div>
+        <div class="tap-hint">TAP ANYWHERE TO CANCEL</div>
+    </div>
+
+    <script>
+        // ================= DYNAMIC DATA ENGINE =================
+        const userEmail = localStorage.getItem('currentEmail') || 'guest';
+        const MSG_KEY = `messages_${userEmail}`;
+        const NOTIF_KEY = `notifications_${userEmail}`;
+        
+        let messages = JSON.parse(localStorage.getItem(MSG_KEY)) || [];
+        let notifications = JSON.parse(localStorage.getItem(NOTIF_KEY)) || [];
+
+        // Initialize and Sync Data from other pages
+        function syncSystemData() {
+            let dataChanged = false;
+
+            // 1. WELCOME MESSAGE (If brand new user)
+            if (messages.length === 0) {
+                messages.push({
+                    id: 'welcome_1', type: 'system', sender: 'Support Team',
+                    preview: 'Welcome to ScrollEarn! Your account is ready to start earning.',
+                    timestamp: Date.now(), read: false, icon: 'fa-headset', bg: 'system'
+                });
+                dataChanged = true;
+            }
+
+            // 2. WITHDRAWALS
+            const withdrawals = JSON.parse(localStorage.getItem('withdrawalHistory') || '[]');
+            withdrawals.forEach(wd => {
+                if (!messages.find(m => m.id === `wd_${wd.id}`)) {
+                    messages.unshift({
+                        id: `wd_${wd.id}`, type: 'system', sender: 'System',
+                        preview: `Your withdrawal of ₦${wd.amount.toLocaleString()} to ${wd.bankName} was successful. TxID: ${wd.id}`,
+                        timestamp: wd.timestamp || Date.now(), read: false, icon: 'fa-bell', bg: 'system'
+                    });
+                    dataChanged = true;
+                }
+            });
+
+            // 3. ACTIVATION & PLAN UPGRADES
+            const isActivated = localStorage.getItem('isActivated') === 'true';
+            const currentTier = localStorage.getItem('currentTier') || 'free';
+            const actId = `activation_${currentTier}`;
+            if (isActivated && !notifications.find(n => n.id === actId)) {
+                notifications.unshift({
+                    id: actId, type: 'system', title: 'Account Activated!',
+                    text: `Your account is now on the ${currentTier.toUpperCase()} plan. You can now withdraw earnings!`,
+                    timestamp: Date.now(), read: false, icon: 'fa-shield-alt', bg: 'system'
+                });
+                dataChanged = true;
+            }
+
+            // 4. INVALID ACTIVATION CODE (Check flag from profile)
+            const lastFailedCode = localStorage.getItem('lastFailedCodeAttempt');
+            if (lastFailedCode && !notifications.find(n => n.id === `failed_code_${lastFailedCode}`)) {
+                notifications.unshift({
+                    id: `failed_code_${lastFailedCode}`, type: 'warning', title: 'Invalid Code Attempt',
+                    text: 'You entered an invalid activation code. Please check your spelling or purchase a valid code.',
+                    timestamp: Date.now(), read: false, icon: 'fa-exclamation-triangle', bg: 'promo'
+                });
+                dataChanged = true;
+            }
+
+            // 5. EARNINGS TRACKER (Dashboard Simulation)
+            const currentBalance = parseFloat(localStorage.getItem('scrollEarnings')) || 0;
+            const lastSeenBalance = parseFloat(localStorage.getItem('inbox_last_balance')) || 0;
+            if (currentBalance > lastSeenBalance && currentBalance > 0) {
+                const earned = currentBalance - lastSeenBalance;
+                notifications.unshift({
+                    id: `earn_${Date.now()}`, type: 'earning', title: 'Earnings Received!',
+                    text: `You just earned ₦${earned.toLocaleString(undefined, {minimumFractionDigits: 2})} from scrolling. Keep it up!`,
+                    timestamp: Date.now(), read: false, icon: 'fa-coins', bg: 'earning'
+                });
+                localStorage.setItem('inbox_last_balance', currentBalance);
+                dataChanged = true;
+            }
+
+            if (dataChanged) {
+                localStorage.setItem(MSG_KEY, JSON.stringify(messages));
+                localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
+            }
+        }
+
+        // ================= RENDERING LOGIC =================
+        function timeAgo(timestamp) {
+            const seconds = Math.floor((new Date() - timestamp) / 1000);
+            if (seconds < 60) return seconds + "s ago";
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return minutes + "m ago";
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return hours + "h ago";
+            const days = Math.floor(hours / 24);
+            return days + (days === 1 ? " day ago" : " days ago");
+        }
+
+        function renderUI() {
+            const msgBox = document.getElementById('messagesSection');
+            const notifBox = document.getElementById('notificationsSection');
+            
+            // Render Messages
+            msgBox.innerHTML = messages.length ? messages.map(m => `
+                <div class="message-item" onclick="markRead('${m.id}', 'message')">
+                    <div class="message-avatar ${m.bg}"><i class="fas ${m.icon}"></i></div>
+                    <div class="message-content">
+                        <div class="message-header">
+                            <div class="message-sender">${m.sender}</div>
+                            <div class="message-time">${timeAgo(m.timestamp)}</div>
+                        </div>
+                        <div class="message-preview ${m.read ? '' : 'unread'}">${m.preview}</div>
+                    </div>
+                    <div class="message-status">
+                        ${m.read ? '<i class="fas fa-check-double read-check"></i>' : '<div class="unread-dot"></div>'}
+                    </div>
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-icon"><i class="fas fa-comment-slash"></i></div><div class="empty-title">No Messages</div><div class="empty-text">You have no messages yet.</div></div>';
+
+            // Render Notifications
+            notifBox.innerHTML = notifications.length ? notifications.map(n => `
+                <div class="notification-item" onclick="markRead('${n.id}', 'notification')">
+                    <div class="notification-icon ${n.bg}"><i class="fas ${n.icon}"></i></div>
+                    <div class="notification-content">
+                        <div class="notification-title" style="${n.read ? 'color: var(--gray-light);' : ''}">${n.title}</div>
+                        <div class="notification-text">${n.text}</div>
+                        <div class="notification-time">${timeAgo(n.timestamp)}</div>
+                    </div>
+                    ${n.read ? '' : '<div class="unread-dot" style="align-self: center;"></div>'}
+                </div>
+            `).join('') : '<div class="empty-state"><div class="empty-icon"><i class="fas fa-bell-slash"></i></div><div class="empty-title">No Notifications</div><div class="empty-text">You are all caught up!</div></div>';
+
+            updateBadges();
+        }
+
+        function updateBadges() {
+            const unreadMsgs = messages.filter(m => !m.read).length;
+            const unreadNotifs = notifications.filter(n => !n.read).length;
+            const total = unreadMsgs + unreadNotifs;
+
+            document.getElementById('msgBadge').textContent = unreadMsgs;
+            document.getElementById('msgBadge').style.display = unreadMsgs ? 'inline-block' : 'none';
+            
+            document.getElementById('notifBadge').textContent = unreadNotifs;
+            document.getElementById('notifBadge').style.display = unreadNotifs ? 'inline-block' : 'none';
+
+            const navBadge = document.getElementById('totalBadge');
+            navBadge.textContent = total;
+            navBadge.style.display = total ? 'flex' : 'none';
+        }
+
+        function markRead(id, type) {
+            if (type === 'message') {
+                const msg = messages.find(m => m.id === id);
+                if (msg) msg.read = true;
+                localStorage.setItem(MSG_KEY, JSON.stringify(messages));
+                // Optional: show modal or open chat UI here
+            } else {
+                const notif = notifications.find(n => n.id === id);
+                if (notif) notif.read = true;
+                localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
+            }
+            renderUI();
+        }
+
+        function markAllRead() {
+            messages.forEach(m => m.read = true);
+            notifications.forEach(n => n.read = true);
+            localStorage.setItem(MSG_KEY, JSON.stringify(messages));
+            localStorage.setItem(NOTIF_KEY, JSON.stringify(notifications));
+            renderUI();
+            // Small visual feedback using your existing loader styles without fully loading
+            const loaderText = document.querySelector('.infinity-loading-text');
+            const original = loaderText.innerText;
+            loaderText.innerText = "ALL MARKED AS READ!";
+            showInfinityLoader();
+            setTimeout(() => {
+                hideInfinityLoader();
+                loaderText.innerText = original;
+            }, 1000);
+        }
+
+        // ================= TAB NAVIGATION & INIT =================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            if (tab === 'messages') {
+                document.getElementById('messagesSection').style.display = 'block';
+                document.getElementById('notificationsSection').style.display = 'none';
+            } else {
+                document.getElementById('messagesSection').style.display = 'none';
+                document.getElementById('notificationsSection').style.display = 'block';
+            }
+        }
+
+        // Infinity Loader logic (Preserved from your code)
+        let navigationTimeoutId = null;
+        function showInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => { loader.addEventListener('click', handleLoaderTap); }, 100);
+        }
+        function handleLoaderTap(e) {
+            if(e) { e.preventDefault(); e.stopPropagation(); }
+            hideInfinityLoader();
+        }
+        function hideInfinityLoader() {
+            const loader = document.getElementById('infinityLoader');
+            loader.classList.remove('show');
+            document.body.style.overflow = '';
+            loader.removeEventListener('click', handleLoaderTap);
+            if (navigationTimeoutId) { clearTimeout(navigationTimeoutId); navigationTimeoutId = null; }
+        }
+        function navigateWithLoader(destination) {
+            const loader = document.getElementById('infinityLoader');
+            if (loader.classList.contains('show')) return;
+            showInfinityLoader();
+            navigationTimeoutId = setTimeout(() => {
+                if (destination === 'back') window.history.back(); 
+                else window.location.href = destination; 
+            }, 2000); // Reduced delay slightly for better UX
+        }
+        function goToInbox() {}
+
+        // Boot up
+        document.addEventListener('DOMContentLoaded', () => {
+            syncSystemData();
+            renderUI();
+        });
+    </script>
+</body>
+</html>
